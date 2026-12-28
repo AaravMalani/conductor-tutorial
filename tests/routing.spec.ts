@@ -89,3 +89,16 @@ test('the response is a moving readable label rather than a packet dot', () => {
   expect(second?.text).toBe('Python evaluator URL');
   expect([first!.x, first!.y]).not.toEqual([second!.x, second!.y]);
 });
+
+test('bundle downloads are one-way and output begins at the evaluator', () => {
+  const scene = scenes.find((scene) => scene.id === 'evaluator-url')!;
+  const presentation = presentFlows(routeFlows(scene.flows, scene.nodes), 1, scene.nodes);
+  expect(presentation.connections).toHaveLength(1);
+  expect(presentation.connections[0].bidirectional).toBe(false);
+  expect(presentation.connections[0].points.slice(0, 2)).toEqual(
+    Object.values(dock(connections.bundle.to)),
+  );
+  const output = scenes.find((scene) => scene.id === 'output')!.flows;
+  expect(output.map((flow) => flow.id)).toEqual(['evaluator-output', 'output', 'render-output']);
+  expect(output[0].connection.from.node).toBe('evaluator');
+});

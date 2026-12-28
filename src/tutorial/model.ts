@@ -13,9 +13,10 @@ export type NodeId =
   | 'modules'
   | 'hostLoader'
   | 'runnerLoader'
-  | 'module';
+  | 'module'
+  | 'tabBundle';
 export type PortSide = 'left' | 'right' | 'top' | 'bottom';
-export type Endpoint = { node: NodeId; side: PortSide; fraction?: number };
+export type Endpoint = { node: NodeId; side: PortSide; fraction?: number; content?: 'output' };
 export type Connection = {
   id: string;
   from: Endpoint;

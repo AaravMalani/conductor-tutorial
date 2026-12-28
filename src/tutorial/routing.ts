@@ -3,7 +3,7 @@ import type { Connection, Endpoint, NodeId, Point } from './model';
 const CLEARANCE = 8;
 const STUB = 12;
 export function dock(endpoint: Endpoint): Point {
-  const frame = frames[endpoint.node];
+  const frame = endpoint.content ? frontendContent[endpoint.content] : frames[endpoint.node];
   const fraction = endpoint.fraction ?? 0.5;
   if (!Number.isFinite(fraction) || fraction < 0 || fraction > 1)
     throw new Error(`Invalid docking fraction for ${endpoint.node}`);
@@ -46,7 +46,9 @@ export function obstaclesFor(connection: Connection, nodes: NodeId[]): Bounds[] 
     ...nodes
       .filter((id) => !frames[id].parent && !frames[id].badge)
       .map((id) => labelBounds(frames[id])),
-    ...Object.values(frontendContent),
+    ...Object.entries(frontendContent)
+      .filter(([id]) => id !== connection.from.content && id !== connection.to.content)
+      .map(([, bounds]) => bounds),
   ];
 }
 const simplify = (points: Point[]): Point[] =>
