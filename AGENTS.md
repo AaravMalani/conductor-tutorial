@@ -66,9 +66,16 @@ Accepted by the repository owner for this tutorial. Apply the [SWE playbook](htt
 ## Accepted runtime refinements
 
 - Start on a static introduction. Animate only after the visitor advances to slide two; keep Replay disabled on the introduction.
-- Keep payload phases slow enough to read (seven seconds per phase). Cover startup entrance and return traffic with controlled intermediate screenshots.
+- Time payload travel by logical path distance (240 canvas units per second, with 200 ms at each end and a 1.2-second minimum per phase), independent of zoom. This replaces the former fixed seven-second phases. Cover startup entrance and return traffic with controlled intermediate screenshots.
 - Show Worker creation before its local runner bridge and evaluator. Conduit construction starts HELLO immediately; evaluator construction follows while compatibility negotiation is in progress. Application traffic waits for readiness. Do not imply remote object construction by the frontend or a separate READY wire message.
 - Output originates in the evaluator, passes through both bridges, and reaches the frontend output area.
 - The frontend host callback resolves, imports, and registers external web plugins. The visualizer does not load itself.
 - Use the concrete Data visualizer for the fixed pair(1, 2) example and draw its two fields. Use the concrete Rune tab for rune; show the frontend loading its separate tab bundle.
 - Label bundled frontend/evaluator components and external resources explicitly. Preserve one shared route for request/response traffic; a bundle download is directional.
+
+- Keep established channels visible with arrowheads at both ends. Highlight the channel carrying the current message; gray it when idle, including after playback completes. Retain loaded plugins through subsequent slides and gray inactive plugin labels/outlines. Keep Data visualizer and Rune tab as distinct components.
+- Keep completed transient fetch/call/registration arrows out of subsequent operations. Separate docking positions for catalog fetches and live channels. Validate that distinct connections never share collinear segments; perpendicular crossings are allowed and need a small visual gap to avoid implying a junction. Payload labels must not cover unrelated links.
+- The checked Py2JsEvaluator constructor registers the Data visualizer runner adapter, then calls conductor.hostLoadPlugin itself. Show that evaluator-to-runner-bridge call and the channel request to the host; do not attribute it to the adapter.
+- Fold plugin packaging information into registration/loading slides; remove the separate packaging slide.
+- Module metadata returns a URL. Draw bundles/rune.js as a separate external bundle resource and fetch it from the runner loader before local module registration.
+- Center the pair and Rune heart vertically within their plugin boxes. Draw the heart as a filled vector in pure black on white and pure white on black, avoiding font-baseline alignment.

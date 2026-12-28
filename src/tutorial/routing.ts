@@ -1,4 +1,4 @@
-import { frames, frontendContent, labelBounds, type Bounds } from './layout';
+import { frames, frontendContent, labelBounds, WORLD, type Bounds } from './layout';
 import type { Connection, Endpoint, NodeId, Point } from './model';
 const CLEARANCE = 8;
 const STUB = 12;
@@ -80,7 +80,7 @@ export function routeConnection(connection: Connection, nodes: NodeId[]): number
       start.x,
       end.x,
       16,
-      1084,
+      WORLD.width - 16,
       ...obstacles.flatMap((box) => [box.x, box.x + box.width]),
     ]),
   ].sort((a, b) => a - b);
@@ -89,7 +89,7 @@ export function routeConnection(connection: Connection, nodes: NodeId[]): number
       start.y,
       end.y,
       16,
-      734,
+      WORLD.height - 16,
       ...obstacles.flatMap((box) => [box.y, box.y + box.height]),
     ]),
   ].sort((a, b) => a - b);

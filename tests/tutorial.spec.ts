@@ -7,23 +7,25 @@ test('the introduction stays still until Next', async ({ page }) => {
   ).toBeVisible();
   await expect(page.locator('canvas')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Replay slide' })).toBeDisabled();
-  await expect(page.locator('.slide-number')).toHaveText('1 / 19');
+  await expect(page.locator('.slide-number')).toHaveText('1 / 18');
 });
 
-test('the second slide slowly requests metadata, completes once, and replays', async ({ page }) => {
+test('the second slide requests metadata at a readable pace, completes once, and replays', async ({
+  page,
+}) => {
   await page.clock.install();
   await page.goto('/');
   await page.getByRole('button', { name: 'Next slide' }).click();
   const canvas = page.locator('.diagram-viewport');
   await expect(canvas).toHaveAttribute('data-phase', 'language-request');
-  await page.clock.runFor(6000);
+  await page.clock.runFor(1000);
   await expect(canvas).toHaveAttribute('data-phase', 'language-request');
-  await page.clock.runFor(2000);
+  await page.clock.runFor(2600);
   await expect(canvas).toHaveAttribute('data-phase', 'language-response');
-  await page.clock.runFor(8000);
+  await page.clock.runFor(5000);
   await expect(canvas).toHaveAttribute('data-animation-state', 'complete');
-  await page.clock.runFor(8000);
-  await expect(page.locator('.slide-number')).toHaveText('2 / 19');
+  await page.clock.runFor(5000);
+  await expect(page.locator('.slide-number')).toHaveText('2 / 18');
   await page.getByRole('button', { name: 'Replay slide' }).click();
   await expect(canvas).toHaveAttribute('data-phase', 'language-request');
 });
@@ -34,18 +36,18 @@ test('all slides navigate without errors and keep controls at the top', async ({
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Previous slide' })).toBeDisabled();
-  for (let index = 1; index <= 19; index++) {
-    await expect(page.locator('.slide-number')).toHaveText(`${index} / 19`);
+  for (let index = 1; index <= 18; index++) {
+    await expect(page.locator('.slide-number')).toHaveText(`${index} / 18`);
     if (index > 1)
       await expect(page.getByRole('region', { name: /^Architecture canvas/ })).toHaveAttribute(
         'data-animation-state',
         'complete',
       );
-    if (index < 19) await page.getByRole('button', { name: 'Next slide' }).click();
+    if (index < 18) await page.getByRole('button', { name: 'Next slide' }).click();
   }
   await expect(page.getByRole('button', { name: 'Next slide' })).toBeDisabled();
   await page.getByRole('button', { name: 'Previous slide' }).click();
-  await expect(page.locator('.slide-number')).toHaveText('18 / 19');
+  await expect(page.locator('.slide-number')).toHaveText('17 / 18');
   const nav = await page.getByRole('navigation', { name: 'Slide navigation' }).boundingBox();
   const canvas = await page.locator('.diagram-viewport').boundingBox();
   expect(nav!.y + nav!.height).toBeLessThan(canvas!.y);
@@ -99,7 +101,7 @@ test('canvas keys pan rather than changing slides; zoom and reset restore the vi
   await canvas.focus();
   await page.keyboard.press('ArrowRight');
   await expect(canvas).not.toHaveAttribute('data-pan-x', originalX!);
-  await expect(page.locator('.slide-number')).toHaveText('2 / 19');
+  await expect(page.locator('.slide-number')).toHaveText('2 / 18');
   await page.keyboard.press('+');
   await expect(canvas).not.toHaveAttribute('data-scale', originalScale!);
   await page.keyboard.press('Home');
@@ -179,7 +181,7 @@ test.describe('touch canvas', () => {
     await expect
       .poll(async () => Number(await canvas.getAttribute('data-scale')))
       .toBeGreaterThan(originalScale);
-    await expect(page.locator('.slide-number')).toHaveText('2 / 19');
+    await expect(page.locator('.slide-number')).toHaveText('2 / 18');
     await page.getByRole('button', { name: 'Reset view' }).click();
     await expect
       .poll(async () => Number(await canvas.getAttribute('data-scale')))
@@ -196,12 +198,25 @@ test('the Worker enters before its evaluator, and replay resets the entrance', a
   await page.getByRole('button', { name: 'Close information' }).click();
   const canvas = page.locator('.diagram-viewport');
   await expect(canvas).toHaveAttribute('data-evaluator-opacity', '0.00');
-  await page.clock.runFor(4000);
+  await page.clock.runFor(1100);
   await expect(canvas).toHaveAttribute('data-worker-opacity', '1.00');
   await expect(canvas).toHaveAttribute('data-evaluator-opacity', '0.00');
-  await page.clock.runFor(5500);
+  await page.clock.runFor(900);
   await expect(canvas).toHaveAttribute('data-evaluator-opacity', '1.00');
   await expect(canvas).toHaveAttribute('data-phase', 'initialise');
   await page.getByRole('button', { name: 'Replay slide' }).click();
   await expect(canvas).toHaveAttribute('data-evaluator-opacity', '0.00');
+});
+
+test('loaded plugins and bidirectional channels stay visible and become idle', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Information', exact: true }).click();
+  await page.getByLabel('Go to slide').selectOption('module-import');
+  await page.getByRole('button', { name: 'Close information' }).click();
+  const canvas = page.locator('.diagram-viewport');
+  await expect(canvas).toContainText('Data visualizer, Data visualizer adapter');
+  await expect(canvas).toHaveAttribute('data-live-channels', 'core,visual,module-lookup');
+  await expect(canvas).toHaveAttribute('data-active-components', '');
+  await expect(canvas).toHaveAttribute('data-active-connection', '');
 });

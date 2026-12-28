@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { frames, contains, WORLD } from '../src/tutorial/layout';
+import { frames, contains, WORLD, visualizationContent } from '../src/tutorial/layout';
 import { validateFrames } from '../src/tutorial/layoutValidation';
 
 test('all boxes, labels, content and controls obey containment and non-overlap contracts', () => {
@@ -20,6 +20,12 @@ test('layout validation rejects escaped children, sibling collisions and overflo
 
 test('the pair drawing has reserved space separate from plugin text', () => {
   const collision = structuredClone(frames);
-  collision.hostPlugin.contentWidth = collision.hostPlugin.width - 28;
+  collision.hostPlugin.textWidth = collision.hostPlugin.width - 28;
   expect(validateFrames(collision)).toContain('visualization: overlaps plugin text');
+});
+
+test('the visualization is centered vertically in its frame', () => {
+  expect(visualizationContent.y + visualizationContent.height / 2).toBe(
+    frames.hostPlugin.y + frames.hostPlugin.height / 2,
+  );
 });

@@ -6,6 +6,7 @@ import {
   overlaps,
   WORLD,
   visualizationContent,
+  runeContent,
   type Frame,
 } from './layout';
 import type { NodeId } from './model';
@@ -52,6 +53,12 @@ export function validateFrames(frames: Record<NodeId, Frame>): string[] {
     overlaps(visualizationContent, contentBounds(frames.hostPlugin))
   )
     errors.push('visualization: overlaps plugin text');
+  if (
+    !contains(frames.runeTab, runeContent) ||
+    overlaps(runeContent, labelBounds(frames.runeTab)) ||
+    overlaps(runeContent, contentBounds(frames.runeTab))
+  )
+    errors.push('rune: invalid display area');
   const contents = Object.entries(frontendContent);
   for (let i = 0; i < contents.length; i++)
     for (let j = i + 1; j < contents.length; j++)

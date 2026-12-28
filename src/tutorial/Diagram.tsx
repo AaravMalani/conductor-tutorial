@@ -1,9 +1,9 @@
 import { Layer, Stage } from './canvas/konva';
 import { frames, frontendContent, WORLD } from './layout';
 import { useMemo } from 'react';
-import { presentFlows, routeFlows } from './flowPresentation';
+import { presentFlows, routeChannels, type RoutedFlow } from './flowPresentation';
 import type { Example } from './examples';
-import type { Flow, NodeId, Theme } from './model';
+import type { Connection, NodeId, Theme } from './model';
 import { useCanvasViewport } from './hooks/useCanvasViewport';
 import { Architecture } from './canvas/Architecture';
 import { FlowLayer } from './canvas/FlowLayer';
@@ -15,7 +15,8 @@ type Props = {
   focus: NodeId[];
   theme: Theme;
   example: Example;
-  flows: Flow[];
+  routed: RoutedFlow[];
+  channels?: Connection[];
   progress: number;
   onRun: () => void;
   showResult: boolean;
@@ -27,7 +28,8 @@ export function Diagram({
   focus,
   theme,
   example,
-  flows,
+  routed,
+  channels,
   progress,
   onRun,
   showResult,
@@ -35,9 +37,11 @@ export function Diagram({
 }: Props) {
   const viewport = useCanvasViewport();
   const { view, size } = viewport;
-  const routed = useMemo(() => routeFlows(flows, nodes), [flows, nodes]);
-  const presentation = presentFlows(routed, progress, nodes);
+  const live = useMemo(() => routeChannels(channels ?? [], nodes), [channels, nodes]);
+  const presentation = presentFlows(routed, progress, nodes, live);
   const phase = presentation.phase;
+  const activeNodes =
+    progress === 1 ? [] : phase ? [phase.connection.from.node, phase.connection.to.node] : focus;
   return (
     <div className="diagram-shell">
       <div
@@ -51,6 +55,14 @@ export function Diagram({
         data-evaluator-opacity={workerOpacity('evaluator', bootProgress).toFixed(2)}
         data-phase={phase?.id ?? 'overview'}
         data-connections={presentation.connections.length}
+        data-live-channels={presentation.connections
+          .filter((connection) => connection.bidirectional && connection.kind === 'message')
+          .map((connection) => connection.id)
+          .join(',')}
+        data-active-components={activeNodes.join(',')}
+        data-active-connection={
+          presentation.connections.find((connection) => connection.active)?.id ?? ''
+        }
         data-payload={presentation.payload?.text ?? ''}
         data-scale={view.scale.toFixed(3)}
         data-pan-x={view.x.toFixed(1)}
@@ -96,7 +108,7 @@ export function Diagram({
             <Layer>
               <Architecture
                 nodes={nodes}
-                focus={focus}
+                focus={activeNodes}
                 theme={theme}
                 example={example}
                 showResult={showResult}
@@ -129,17 +141,7 @@ export function Diagram({
           </button>
         </div>
         <div className="sr-only">
-          <p>
-            Visible components:{' '}
-            {nodes
-              .map((id) =>
-                id === 'hostPlugin' && example.visualization === 'rune'
-                  ? 'Rune tab'
-                  : frames[id].label,
-              )
-              .join(', ')}
-            .
-          </p>
+          <p>Visible components: {nodes.map((id) => frames[id].label).join(', ')}.</p>
           <pre>{example.code}</pre>
           <p aria-live="polite">
             {phase?.label ?? 'Architecture overview'}

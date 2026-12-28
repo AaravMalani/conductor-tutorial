@@ -1,5 +1,5 @@
 import type { Slide } from './model';
-import { flows } from './geometry';
+import { connections, flows } from './geometry';
 import { coreNodes, pluginNodes, moduleNodes, moduleLoaderNodes } from './examples';
 export const scenes: Slide[] = [
   {
@@ -58,6 +58,7 @@ export const scenes: Slide[] = [
       'The frontend awaits conduit.ready. Connection readiness does not imply that optional plugins or evaluations have finished. Conduits manage the link; Conductor is the framework.',
     nodes: coreNodes,
     focus: ['hostBridge', 'runnerBridge'],
+    channels: [connections.core],
     flows: [flows.hello, flows.ready],
     example: 'arithmetic',
   },
@@ -70,6 +71,7 @@ export const scenes: Slide[] = [
       'The frontend calls hostPlugin.startEvaluator(entrypointFilePath). RunnerPlugin forwards ENTRY to the evaluator.',
     nodes: coreNodes,
     focus: ['hostBridge', 'runnerBridge'],
+    channels: [connections.core],
     flows: [flows.entry],
     example: 'arithmetic',
   },
@@ -82,6 +84,7 @@ export const scenes: Slide[] = [
       'BasicEvaluator.startEvaluator calls requestFile(entryPoint). Later REPL entries can arrive as chunks; this slide follows the initial file.',
     nodes: coreNodes,
     focus: ['frontend', 'evaluator'],
+    channels: [connections.core],
     flows: [flows.fileRequest, flows.fileResponse],
     example: 'arithmetic',
   },
@@ -93,6 +96,7 @@ export const scenes: Slide[] = [
       'Conductor does not prescribe interpreter internals. Other py-slang evaluators use a CSE machine, bytecode, WebAssembly, or CPython through Pyodide.',
     nodes: coreNodes,
     focus: ['evaluator'],
+    channels: [connections.core],
     flows: [flows.evaluate],
     example: 'arithmetic',
   },
@@ -105,6 +109,7 @@ export const scenes: Slide[] = [
       'Py2JS forwards print through sendOutput. A bare expression is not a visible final result in this evaluator. Current Conductor uses tagged __stdio messages.',
     nodes: coreNodes,
     focus: ['frontend', 'runnerBridge'],
+    channels: [connections.core],
     flows: [flows.evaluatorOutput, flows.output, flows.renderOutput],
     example: 'arithmetic',
     showResult: true,
@@ -115,10 +120,11 @@ export const scenes: Slide[] = [
     caption:
       'An evaluator can register an extension and request its host counterpart. Plugins also implement the core bridges and module loaders.',
     detail:
-      'Python §2’s Py2JS evaluator registers a data-visualizer runner plugin. Not all plugins have a UI or require a pair.',
+      'The Data visualizer runner adapter is bundled in evaluator.js. Py2JsEvaluator registers it, then calls conductor.hostLoadPlugin itself; the adapter does not make this call. Bundled plugins still need registration. Not every plugin has a UI.',
     nodes: [...coreNodes, 'runnerPlugin'],
     focus: ['runnerPlugin'],
-    flows: [flows.registerRunner, flows.requestPlugin],
+    channels: [connections.core],
+    flows: [flows.registerRunner, flows.hostLoadCall, flows.requestPlugin],
     example: 'data',
   },
   {
@@ -127,9 +133,10 @@ export const scenes: Slide[] = [
     caption:
       'The frontend’s host-loading callback resolves the Data visualizer ID, imports its web entry point, and registers it through the host plugin and tab service.',
     detail:
-      'The frontend checks built-in plugins first. External web plugins resolve through the configurable plugin catalog or a module-provided tab URL.',
+      'The frontend registers built-in plugins directly. External web plugins are imported from a catalog URL or module-provided tab URL, then registered too. Packaging and registration are separate from execution location; the plugins wiki describes external and installable plugins.',
     nodes: [...pluginNodes, 'plugins'],
     focus: ['plugins', 'hostPlugin'],
+    channels: [connections.core],
     flows: [flows.pluginRequest, flows.pluginResponse, flows.pluginRegister],
     example: 'data',
   },
@@ -142,21 +149,10 @@ export const scenes: Slide[] = [
       'The fixed example draw_data(pair(1, 2)) illustrates a reusable host visualization receiving evaluator-specific computation through a shared message format.',
     nodes: pluginNodes,
     focus: ['hostPlugin', 'runnerPlugin'],
+    channels: [connections.core, connections.visual],
     flows: [flows.visual],
     example: 'data',
     showResult: true,
-  },
-  {
-    id: 'plugin-packaging',
-    title: 'Register installed plugins too',
-    caption:
-      'Some plugins arrive as external bundles. Others are installed dependencies already included in the host or runner. Both need registration.',
-    detail:
-      'Packaging is separate from execution location. The plugins wiki distinguishes external and installable plugins; the current implementations may supply extra host services at registration.',
-    nodes: pluginNodes,
-    focus: ['runnerPlugin'],
-    flows: [flows.package],
-    example: 'data',
   },
   {
     id: 'module-import',
@@ -167,6 +163,7 @@ export const scenes: Slide[] = [
       'This tour covers Source Academy modules. Local Python files and PyPI packages use different mechanisms. The two module loaders are themselves plugins.',
     nodes: [...moduleLoaderNodes, 'modules'],
     focus: ['runnerLoader'],
+    channels: [connections.core, connections.visual, connections.moduleLookup],
     flows: [flows.import],
     example: 'rune',
   },
@@ -179,6 +176,7 @@ export const scenes: Slide[] = [
       'The host reads modules.json and derives bundles/<moduleName>.js. The loader response crosses a named channel; the runner then imports the bundle.',
     nodes: [...moduleLoaderNodes, 'modules'],
     focus: ['hostLoader', 'runnerLoader', 'modules'],
+    channels: [connections.core, connections.visual, connections.moduleLookup],
     flows: [flows.moduleRequest, flows.catalog, flows.catalogResponse, flows.moduleResponse],
     example: 'rune',
   },
@@ -186,12 +184,13 @@ export const scenes: Slide[] = [
     id: 'module-load',
     title: 'Initialize the module exports',
     caption:
-      'The runner imports the module bundle, registers it with the evaluator’s data interface, and initializes its exported functions.',
+      'The directory supplies a URL. The runner downloads bundles/rune.js from a separate bundle resource, then registers and initializes its exports through the evaluator’s data interface.',
     detail:
       'The common data interface lets a module work without assuming the evaluator’s memory model. Some values pass directly; others use identifiers.',
-    nodes: [...moduleNodes, 'modules'],
-    focus: ['module', 'evaluator'],
-    flows: [flows.moduleBundle],
+    nodes: [...moduleNodes, 'moduleBundle'],
+    focus: ['moduleBundle', 'module'],
+    channels: [connections.core, connections.visual, connections.moduleLookup],
+    flows: [flows.moduleFetch, flows.moduleBundle, flows.moduleRegister],
     example: 'rune',
   },
   {
@@ -203,6 +202,7 @@ export const scenes: Slide[] = [
       'Modules expose functions to user programs. Their value interface is distinct from the messages that a visualization plugin sends between host and runner.',
     nodes: moduleNodes,
     focus: ['module', 'evaluator'],
+    channels: [connections.core, connections.visual, connections.moduleLookup],
     flows: [flows.moduleCall, flows.moduleReturn],
     example: 'rune',
   },
@@ -213,8 +213,9 @@ export const scenes: Slide[] = [
       'The rune module requests its declared Rune tab. The frontend resolves and imports tabs/Rune.js, registers the Rune tab, then receives heart data over the rune channel.',
     detail:
       'The runner loader supplies a loadTab callback. The host resolves the tab bundle separately from the module function bundle. Not every module needs a display.',
-    nodes: [...moduleNodes, 'hostPlugin', 'tabBundle'],
-    focus: ['module', 'hostPlugin'],
+    nodes: [...moduleNodes, 'runeTab', 'tabBundle'],
+    focus: ['module', 'runeTab'],
+    channels: [connections.core, connections.visual, connections.moduleLookup],
     flows: [
       flows.moduleCall,
       flows.loadTab,
@@ -233,8 +234,23 @@ export const scenes: Slide[] = [
       'The frontend hosts the experience. Evaluators execute programs, modules expose functions, and plugins connect capabilities through Conductor.',
     detail:
       'This is a conceptual simulation informed by the linked source snapshots. It does not run Python or fetch external plugins. Replay a slide or run the fixed example to follow a path again.',
-    nodes: [...moduleNodes, 'hostPlugin', 'tabBundle', 'languages', 'plugins', 'modules', 'bundle'],
+    nodes: [
+      ...moduleNodes,
+      'runeTab',
+      'tabBundle',
+      'moduleBundle',
+      'languages',
+      'plugins',
+      'modules',
+      'bundle',
+    ],
     focus: [],
+    channels: [
+      connections.core,
+      connections.visual,
+      connections.moduleLookup,
+      connections.runeDisplay,
+    ],
     flows: [],
     example: 'rune',
     showResult: true,
