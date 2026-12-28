@@ -1,6 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import { examples } from '../src/tutorial/examples';
+import { routeFlows } from '../src/tutorial/flowPresentation';
+import { phaseDuration } from '../src/tutorial/playback';
 import { scenes } from '../src/tutorial/scenes';
 import { frames, frontendContent, labelBounds, contentBounds } from '../src/tutorial/layout';
 
@@ -58,8 +60,8 @@ for (const dark of [false, true])
     });
   }
 for (const frame of [
-  { name: 'growing-request', time: 2400, phase: 'language-request' },
-  { name: 'returning-label', time: 9500, phase: 'language-response' },
+  { name: 'growing-request', time: 900, phase: 'language-request' },
+  { name: 'returning-label', time: 3600, phase: 'language-response' },
 ]) {
   test(`animation ${frame.name}`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -114,9 +116,9 @@ test('the bundled font fits actual label and content bounds', async ({ page }) =
 });
 
 for (const frame of [
-  { name: 'worker-entering', time: 1800 },
-  { name: 'worker-before-evaluator', time: 5000 },
-  { name: 'worker-evaluator-entering', time: 7800 },
+  { name: 'worker-entering', time: 500 },
+  { name: 'worker-before-evaluator', time: 1100 },
+  { name: 'worker-evaluator-entering', time: 1600 },
 ]) {
   test(`animation ${frame.name}`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -127,3 +129,27 @@ for (const frame of [
     await capture(page, `animation-${frame.name}`);
   });
 }
+
+test('animation module catalog uses a separate lane from idle channels', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
+  await openSlide(page, 'module-resolve', false);
+  await page.clock.runFor(2200);
+  await expect(page.locator('.diagram-viewport')).toHaveAttribute('data-phase', 'catalog');
+  await capture(page, 'animation-module-catalog');
+});
+
+test('animation rune downloads from a separate bundle resource', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
+  await openSlide(page, 'module-load', false);
+  const scene = scenes.find((scene) => scene.id === 'module-load')!;
+  const routed = routeFlows(scene.flows, scene.nodes);
+  await page.clock.runFor(
+    Math.round(phaseDuration(routed[0].points) + phaseDuration(routed[1].points) / 2),
+  );
+  await expect(page.locator('.diagram-viewport')).toHaveAttribute('data-phase', 'module-bundle');
+  await capture(page, 'animation-module-download');
+});
