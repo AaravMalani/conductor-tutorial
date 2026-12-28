@@ -12,7 +12,7 @@ export function useSlideAnimation(identity: string, flowCount: number, reducedMo
     }
     let request = 0;
     let started: number | undefined;
-    const duration = flowCount * 1400;
+    const duration = flowCount * 7000;
     const tick = (now: number) => {
       started ??= now;
       const next = Math.min(1, (now - started) / duration);
