@@ -50,7 +50,7 @@ export function FlowLayer({
           <Text
             text={presentation.payload.text}
             width={presentation.payload.width}
-            height={20}
+            height={presentation.payload.height}
             align="center"
             verticalAlign="middle"
             fontFamily={FONT}

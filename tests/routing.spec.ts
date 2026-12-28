@@ -51,7 +51,7 @@ for (const scenario of [
     const presentation = presentFlows(routed, 1, scenario.nodes, channels);
     for (const progress of [0, 0.1, 0.25, 0.4, 0.6, 0.8, 1]) {
       const frame = presentFlows(routed, progress, scenario.nodes, channels);
-      if (frame.payload) {
+      if (progress === 1 && frame.payload) {
         for (const connection of frame.connections.filter(
           (connection) => connection.id !== frame.phase?.connection.id,
         ))
@@ -185,3 +185,15 @@ test('path crossings get a gap rather than becoming apparent junctions', () => {
   expect(pathCrossings([0, 0, 100, 0], [40, -10, 40, 10])).toEqual([{ x: 40, y: 0 }]);
   expect(pathCrossings([0, 0, 100, 0], [40, 0, 140, 0])).toEqual([]);
 });
+
+test('moving labels stay visible while crossing idle channels', () => {
+  const routed = [{ flow: flows.catalog, points: [500, 600, 500, 300] }];
+  const channels = [{ connection: connections.core, points: [450, 450, 600, 450] }];
+  const labels = [0.4, 0.5, 0.6].map(
+    (progress) => presentFlows(routed, progress, [], channels).payload,
+  );
+  expect(labels.map((label) => label?.text)).toEqual(['rune', 'rune', 'rune']);
+  expect(labels[0]!.y).toBeGreaterThan(labels[1]!.y);
+  expect(labels[1]!.y).toBeGreaterThan(labels[2]!.y);
+});
+
