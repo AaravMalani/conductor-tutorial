@@ -108,7 +108,7 @@ The npm lockfile pins the test browser (`@sparticuz/chromium` 158.0.1, engine 15
 4. Reject captures with missing controls, partial rasterization, clipping, obscured labels, or misleading connections. Baseline generation is not visual approval.
 5. Rerun `npm test` without updating snapshots. Commit only the reviewed images in `tests/visual-baselines/` with their relevant code/test changes.
 
-The matrix covers all 19 slides in both themes, representative mobile views, and intermediate request-growth, response-label, and Worker entrance frames. Tests freeze viewport size, pixel ratio, locale, timezone, motion, and animation time. Missing or changed baselines fail normal runs. A small antialiasing tolerance is configured; geometric checks independently reject overlaps and invalid routing.
+The matrix covers all 18 slides in both themes, representative mobile views, and intermediate request-growth, response-label, and Worker entrance frames. Tests freeze viewport size, pixel ratio, locale, timezone, motion, and animation time. Missing or changed baselines fail normal runs. A small antialiasing tolerance is configured; geometric checks independently reject overlaps and invalid routing.
 
 CI always generates contact sheets and uploads the `gui-validation` artifact, containing the HTML report, current captures, and failure screenshots/traces. Screenshot failures include actual/expected/diff evidence. Generated review material belongs in ignored `test-results/` and `playwright-report/`, not application source.
 
@@ -116,7 +116,7 @@ The CI failure reporter also supports opt-in `GUI_DIAGNOSTICS=1` to expose one f
 
 ### Runtime sequence and concrete displays
 
-- The static introduction mounts no canvas or animation. Next enters the directory request; each payload phase lasts seven seconds.
+- The static introduction mounts no canvas or animation. Next enters the directory request; payload travel follows path distance at 240 logical units/second, with 200 ms dwell at each end and a 1.2-second minimum phase.
 - The frontend creates `new Worker(evaluatorURL, { type: 'module' })`. Inside that Worker, `initialise(Evaluator)` constructs a runner Conduit, then registers `RunnerPlugin`, whose constructor creates the evaluator. The entrance animation presents these ownership boundaries in that order.
 - Conduit construction calls `ConnectionProtocol.start`, which sends HELLO immediately. Evaluator construction therefore follows the start of HELLO negotiation; it does not precede HELLO. The frontend awaits `conduit.ready` before application traffic. The compatibility slide isolates that negotiation for explanation rather than implying a separate READY wire message.
 - Py2JS forwards printed output through `sendOutput`: evaluator → runner bridge → host bridge → output area.
@@ -125,3 +125,11 @@ The CI failure reporter also supports opt-in `GUI_DIAGNOSTICS=1` to expose one f
 - The rune module calls its loader-provided `loadTab('Rune')`. The frontend resolves and imports `tabs/Rune.js`, then registers the concrete Rune tab through its host plugin. The rune channel carries display data after the tab is available. The diagram groups this lazy display setup on one slide.
 
 These details are supported by the pinned links in Information, including Conductor initialization/HELLO, the frontend's plugin-loading callback, and the rune module implementation. Bundle download arrows show their current direction; actual bidirectional channels retain one shared path.
+
+### Persistent components and loading resources
+
+- Established core, Data visualizer, module-loader, and Rune channels remain bidirectional. Idle channels and plugin frames use neutral gray; each message highlights its current channel/endpoints. Only the current transient fetch, call, or registration is drawn, so completed operations do not accumulate overlapping routes.
+- Scene data explicitly lists already-live channels. A persistent channel introduced by a flow remains for later phases. Each scene declares its loaded components, so direct navigation and Replay remain deterministic. The Data visualizer pair and Rune heart occupy separate, centered display areas; both plugin boxes persist once loaded.
+- Module resolution and module download are separate operations: the directory supplies metadata; the runner imports the resolved bundles/rune.js resource, then registers the module locally. A separate resource badge prevents implying that the directory embeds executable code.
+- Py2JsEvaluator, not its Data visualizer adapter, currently calls hostLoadPlugin immediately after registering the adapter. The tour shows the local call into the runner bridge, followed by its host request. Plugin packaging details now live in the registration/loading notes rather than a standalone slide.
+- Distance timing uses the same routed paths as rendering. Worker entrance follows phase progress rather than assuming all phases last equally long. Geometry checks sample phases with live channels and reject collinear overlap between distinct connections.
