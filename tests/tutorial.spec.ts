@@ -1,4 +1,7 @@
 import { test, expect } from '@playwright/test';
+import { scenes } from '../src/tutorial/scenes';
+import { routeFlows } from '../src/tutorial/flowPresentation';
+import { animationDuration, phaseDuration } from '../src/tutorial/playback';
 
 test('the introduction stays still until Next', async ({ page }) => {
   await page.goto('/');
@@ -220,3 +223,40 @@ test('loaded plugins and bidirectional channels stay visible and become idle', a
   await expect(canvas).toHaveAttribute('data-active-components', '');
   await expect(canvas).toHaveAttribute('data-active-connection', '');
 });
+
+for (const scenario of [
+  { id: 'module-load', resource: 'moduleBundle', loaded: 'module', request: 'module-fetch' },
+  { id: 'module-display', resource: 'tabBundle', loaded: 'runeTab', request: 'tab-request' },
+]) {
+  test(`Rune resources and components appear on arrival and replay resets them: ${scenario.id}`, async ({
+    page,
+  }) => {
+    await page.clock.install({ time: 0 });
+    await page.clock.pauseAt(1000);
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Information', exact: true }).click();
+    await page.getByLabel('Go to slide').selectOption(scenario.id);
+    await page.getByRole('button', { name: 'Close information' }).click();
+    const canvas = page.locator('.diagram-viewport');
+    const resource = new RegExp(`(^|,)${scenario.resource}(,|$)`);
+    const loaded = new RegExp(`(^|,)${scenario.loaded}(,|$)`);
+    await expect(canvas).not.toHaveAttribute('data-visible-nodes', resource);
+    await expect(canvas).not.toHaveAttribute('data-visible-nodes', loaded);
+    const scene = scenes.find((scene) => scene.id === scenario.id)!;
+    const routed = routeFlows(scene.flows, scene.nodes);
+    const request = routed.findIndex((item) => item.flow.id === scenario.request);
+    const arrival =
+      routed.slice(0, request + 1).reduce((total, item) => total + phaseDuration(item.points), 0) -
+      200;
+    await page.clock.runFor(Math.round(arrival - 60));
+    await expect(canvas).not.toHaveAttribute('data-visible-nodes', resource);
+    await page.clock.runFor(120);
+    await expect(canvas).toHaveAttribute('data-visible-nodes', resource);
+    await expect(canvas).not.toHaveAttribute('data-visible-nodes', loaded);
+    await page.clock.runFor(Math.ceil(animationDuration(routed)));
+    await expect(canvas).toHaveAttribute('data-visible-nodes', loaded);
+    await page.getByRole('button', { name: 'Replay slide' }).click();
+    await expect(canvas).not.toHaveAttribute('data-visible-nodes', resource);
+    await expect(canvas).not.toHaveAttribute('data-visible-nodes', loaded);
+  });
+}

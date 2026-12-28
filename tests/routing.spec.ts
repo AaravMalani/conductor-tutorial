@@ -11,6 +11,7 @@ import {
   routeChannels,
 } from '../src/tutorial/flowPresentation';
 import { pathCrossings } from '../src/tutorial/pathGeometry';
+import { visibleNodes } from '../src/tutorial/nodeVisibility';
 import type { NodeId } from '../src/tutorial/model';
 
 for (const scenario of [
@@ -50,7 +51,12 @@ for (const scenario of [
     const channels = routeChannels(scenario.channels, scenario.nodes);
     const presentation = presentFlows(routed, 1, scenario.nodes, channels);
     for (const progress of [0, 0.1, 0.25, 0.4, 0.6, 0.8, 1]) {
-      const frame = presentFlows(routed, progress, scenario.nodes, channels);
+      const frame = presentFlows(
+        routed,
+        progress,
+        visibleNodes(scenario.nodes, routed, progress),
+        channels,
+      );
       if (progress === 1 && frame.payload) {
         for (const connection of frame.connections.filter(
           (connection) => connection.id !== frame.phase?.connection.id,

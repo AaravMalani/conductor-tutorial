@@ -224,13 +224,16 @@ export const flows = {
     'forward',
     'bundle URL + tabs',
   ),
-  moduleFetch: flow(
-    'module-fetch',
-    'runner imports the resolved module URL',
-    connections.moduleBundle,
-    'forward',
-    'GET bundles/rune.js',
-  ),
+  moduleFetch: {
+    ...flow(
+      'module-fetch',
+      'runner imports the resolved module URL',
+      connections.moduleBundle,
+      'forward',
+      'GET bundles/rune.js',
+    ),
+    arrivals: ['moduleBundle'],
+  },
   moduleBundle: flow(
     'module-bundle',
     'download rune module bundle',
@@ -238,13 +241,16 @@ export const flows = {
     'reverse',
     'rune.js',
   ),
-  moduleRegister: flow(
-    'module-register',
-    'register and initialize rune exports',
-    connections.moduleRegister,
-    'forward',
-    'register rune',
-  ),
+  moduleRegister: {
+    ...flow(
+      'module-register',
+      'register and initialize rune exports',
+      connections.moduleRegister,
+      'forward',
+      'register rune',
+    ),
+    arrivals: ['module'],
+  },
   moduleCall: flow(
     'module-call',
     'show(heart) · data interface',
@@ -260,21 +266,27 @@ export const flows = {
     'reverse',
     'loadTab("Rune")',
   ),
-  tabRequest: flow(
-    'tab-request',
-    'frontend fetches Rune tab URL',
-    connections.tabFetch,
-    'forward',
-    'GET tabs/Rune.js',
-  ),
+  tabRequest: {
+    ...flow(
+      'tab-request',
+      'frontend fetches Rune tab URL',
+      connections.tabFetch,
+      'forward',
+      'GET tabs/Rune.js',
+    ),
+    arrivals: ['tabBundle'],
+  },
   tabResponse: flow('tab-response', 'Rune tab bundle', connections.tabFetch, 'reverse', 'Rune.js'),
-  tabRegister: flow(
-    'tab-register',
-    'host registers Rune tab',
-    connections.tabRegister,
-    'forward',
-    'register Rune tab',
-  ),
+  tabRegister: {
+    ...flow(
+      'tab-register',
+      'host registers Rune tab',
+      connections.tabRegister,
+      'forward',
+      'register Rune tab',
+    ),
+    arrivals: ['runeTab'],
+  },
   runeDisplay: flow(
     'rune-display',
     'rune channel sends heart',
@@ -282,4 +294,4 @@ export const flows = {
     'forward',
     'heart',
   ),
-};
+} satisfies Record<string, Flow>;

@@ -7,6 +7,7 @@ import type { Connection, NodeId, Theme } from './model';
 import { useCanvasViewport } from './hooks/useCanvasViewport';
 import { Architecture } from './canvas/Architecture';
 import { FlowLayer } from './canvas/FlowLayer';
+import { visibleNodes } from './nodeVisibility';
 import { workerOpacity } from './workerEntrance';
 import { ViewportControls } from './ViewportControls';
 
@@ -38,7 +39,8 @@ export function Diagram({
   const viewport = useCanvasViewport();
   const { view, size } = viewport;
   const live = useMemo(() => routeChannels(channels ?? [], nodes), [channels, nodes]);
-  const presentation = presentFlows(routed, progress, nodes, live);
+  const shownNodes = visibleNodes(nodes, routed, progress);
+  const presentation = presentFlows(routed, progress, shownNodes, live);
   const phase = presentation.phase;
   const activeNodes =
     progress === 1 ? [] : phase ? [phase.connection.from.node, phase.connection.to.node] : focus;
@@ -53,6 +55,7 @@ export function Diagram({
         data-animation-state={progress === 1 ? 'complete' : 'running'}
         data-worker-opacity={workerOpacity('runner', bootProgress).toFixed(2)}
         data-evaluator-opacity={workerOpacity('evaluator', bootProgress).toFixed(2)}
+        data-visible-nodes={shownNodes.join(',')}
         data-phase={phase?.id ?? 'overview'}
         data-connections={presentation.connections.length}
         data-live-channels={presentation.connections
@@ -107,7 +110,7 @@ export function Diagram({
           >
             <Layer>
               <Architecture
-                nodes={nodes}
+                nodes={shownNodes}
                 focus={activeNodes}
                 theme={theme}
                 example={example}
@@ -141,7 +144,7 @@ export function Diagram({
           </button>
         </div>
         <div className="sr-only">
-          <p>Visible components: {nodes.map((id) => frames[id].label).join(', ')}.</p>
+          <p>Visible components: {shownNodes.map((id) => frames[id].label).join(', ')}.</p>
           <pre>{example.code}</pre>
           <p aria-live="polite">
             {phase?.label ?? 'Architecture overview'}
