@@ -17,3 +17,9 @@ test('layout validation rejects escaped children, sibling collisions and overflo
   label.bundle.label = 'x'.repeat(100);
   expect(validateFrames(label)).toContain('bundle: label does not fit');
 });
+
+test('the pair drawing has reserved space separate from plugin text', () => {
+  const collision = structuredClone(frames);
+  collision.hostPlugin.contentWidth = collision.hostPlugin.width - 28;
+  expect(validateFrames(collision)).toContain('visualization: overlaps plugin text');
+});

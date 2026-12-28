@@ -46,7 +46,7 @@ for (const dark of [false, true])
     });
   }
 for (const dark of [false, true])
-  for (const id of ['language-request', 'module-display']) {
+  for (const id of ['intro', 'language-request', 'module-display']) {
     test(`mobile ${dark ? 'dark' : 'light'} ${id}`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -58,8 +58,8 @@ for (const dark of [false, true])
     });
   }
 for (const frame of [
-  { name: 'growing-request', time: 480, phase: 'language-request' },
-  { name: 'returning-label', time: 1900, phase: 'language-response' },
+  { name: 'growing-request', time: 2400, phase: 'language-request' },
+  { name: 'returning-label', time: 9500, phase: 'language-response' },
 ]) {
   test(`animation ${frame.name}`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -112,3 +112,18 @@ test('the bundled font fits actual label and content bounds', async ({ page }) =
   }, labels);
   expect(failures).toEqual([]);
 });
+
+for (const frame of [
+  { name: 'worker-entering', time: 1800 },
+  { name: 'worker-before-evaluator', time: 5000 },
+  { name: 'worker-evaluator-entering', time: 7800 },
+]) {
+  test(`animation ${frame.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.clock.install({ time: 0 });
+    await page.clock.pauseAt(1000);
+    await openSlide(page, 'runner', false);
+    await page.clock.runFor(frame.time);
+    await capture(page, `animation-${frame.name}`);
+  });
+}

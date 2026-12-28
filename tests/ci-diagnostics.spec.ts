@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 test('diagnostic previews survive capped annotation transports without losing image bytes', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'conductor-ci-diagnostic-'));
   try {
-    const path = resolve('tests/visual-baselines/desktop-light-01-language-request.png');
+    const path = resolve('tests/visual-baselines/desktop-light-02-language-request.png');
     await mkdir(join(directory, 'test-results'));
     await writeFile(
       join(directory, 'test-results/results.json'),
