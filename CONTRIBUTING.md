@@ -47,7 +47,7 @@ import './tutorial/tutorial.css';
 | `SlideWorkspace`                                                  | The selected example and one-shot animation lifecycle.                                                        |
 | `Diagram`, `ViewportControls`                                     | Canvas integration and semantic interaction controls.                                                         |
 | `canvas/Architecture`, `canvas/primitives`                        | Structural drawing and simple visual primitives.                                                              |
-| `canvas/FlowLayer`                                                | Message paths and packet interpolation.                                                                       |
+| `canvas/FlowLayer`                                                | Draws supplied connections, crossing gaps, and backed payload labels.                                         |
 | `hooks/useCanvasViewport`                                         | Fit, resize, pan, zoom, and pinch handling.                                                                   |
 | `hooks/useSlideAnimation`                                         | A finite requestAnimationFrame timeline with cleanup.                                                         |
 | `hooks/useReducedMotion`                                          | Motion preference and system preference updates.                                                              |
@@ -132,4 +132,11 @@ These details are supported by the pinned links in Information, including Conduc
 - Scene data explicitly lists already-live channels. A persistent channel introduced by a flow remains for later phases. Each scene declares its loaded components, so direct navigation and Replay remain deterministic. The Data visualizer pair and Rune heart occupy separate, centered display areas; both plugin boxes persist once loaded.
 - Module resolution and module download are separate operations: the directory supplies metadata; the runner imports the resolved bundles/rune.js resource, then registers the module locally. A separate resource badge prevents implying that the directory embeds executable code.
 - Py2JsEvaluator, not its Data visualizer adapter, currently calls hostLoadPlugin immediately after registering the adapter. The tour shows the local call into the runner bridge, followed by its host request. Plugin packaging details now live in the registration/loading notes rather than a standalone slide.
-- Distance timing uses the same routed paths as rendering. Worker entrance follows phase progress rather than assuming all phases last equally long. Geometry checks sample phases with live channels and reject collinear overlap between distinct connections. Small gaps distinguish crossings; payload labels avoid other links as well as component bounds.
+- Distance timing uses the same routed paths as rendering. Worker entrance follows phase progress rather than assuming all phases last equally long. Geometry checks sample phases with live channels and reject collinear overlap between distinct connections. Small gaps distinguish crossings; moving payload labels use an opaque backing over links, while settled labels avoid other links. Both avoid visible component bounds.
+
+### Arrival and call presentation
+
+- Flows declare arrival nodes once. `nodeVisibility.ts` derives which are visible from the shared distance-based timeline; the renderer and its accessible component list use that result. Routing still uses final bounds, so revealing a resource or component does not reroute the arrow.
+- Remote Rune resource badges appear on request arrival. The loaded module and Rune tab appear on registration arrival. Replay resets this sequence; reduced motion shows its completed state.
+- `payloadPresentation.ts` owns moving and settled label placement. Moving labels are painted last with an opaque backing, so crossing a link does not hide the text. Settled labels find a clear location away from other links.
+- The evaluator-to-adapter draw_data(...) call precedes the pair-data channel message in both the slide and Run sequence. The evaluator-to-module show(heart) path has a readable horizontal segment. A flow may override its physical connection’s drawing kind to distinguish a local call from registration on the same relationship.
