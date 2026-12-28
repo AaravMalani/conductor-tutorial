@@ -47,11 +47,11 @@ test('Run preserves each current example and never changes slides', async ({ pag
   await page.goto('/');
   const examples = [
     { id: 'entry', code: 'print(1 + 2)', output: '3', phase: 'output' },
-    { id: 'plugin-channel', code: 'draw_data(pair(1, 2))', output: '1 → 2', phase: 'visual' },
+    { id: 'plugin-channel', code: 'draw_data(pair(1, 2))', output: 'pair(1, 2)', phase: 'visual' },
     {
       id: 'module-import',
       code: 'from rune import heart, show\nshow(heart)',
-      output: '♡',
+      output: 'rune: heart',
       phase: 'load-tab',
     },
   ];
@@ -68,7 +68,11 @@ test('Run preserves each current example and never changes slides', async ({ pag
       'data-phase',
       example.phase,
     );
-    await expect(page.getByText(`Output: ${example.output}`, { exact: true })).toBeAttached();
+    await expect(
+      page.getByText(`${example.id === 'entry' ? 'Output' : 'Visualization'}: ${example.output}`, {
+        exact: true,
+      }),
+    ).toBeAttached();
   }
 });
 

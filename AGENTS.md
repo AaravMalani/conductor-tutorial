@@ -40,7 +40,7 @@ Accepted by the repository owner for this tutorial. Apply the [SWE playbook](htt
 
 ## Accepted minimal Konva redesign
 
-- Work on `feat/minimal-konva-tour`, leaving main and its deployment unchanged. Do not request a branch choice again.
+- The initial Konva redesign was merged by the owner. Perform follow-up GUI fixes on a new branch from merged main; do not change main or ask for another branch choice.
 - Follow the visual grammar of https://github.com/source-academy/plugins/tree/main/src/web/cse-machine and the owner-provided screenshot: thin outlined boxes, simple arrows, monospace labels, and restrained decoration. Implement the diagram with Konva/react-konva.
 - Backgrounds must be pure white in light mode and pure black in dark mode. Use neutral text/outlines and one muted blue accent, not saturated pure blue.
 - Remove branding, introductory copy, sidebar chapters, badges unrelated to diagram resources, dotted grids, and footers. Keep Back, slide number, and Next at the top, the canvas, and one short caption. Put source links and technical notes behind a small Info button.
@@ -50,3 +50,15 @@ Accepted by the repository owner for this tutorial. Apply the [SWE playbook](htt
 - Improve cohesion: separate scene/content definitions, diagram geometry, canvas primitives, viewport handling, animation lifecycle, slide navigation, and information panels. Prefer explicit scene IDs/capabilities over numeric-index behavior.
 - Run must animate the currently displayed example without substituting another program. Preserve the agreed conceptual architecture and source references.
 - Acceptance includes build/format checks and browser tests for first-slide requests, one-shot/replay behavior, current-example Run behavior, themes, keyboard/touch navigation, pan/zoom reset, and mobile layout.
+
+## GUI layout and validation requirements
+
+- Describe physical connections by typed node/port endpoints. Request and response phases reuse one connection; render bidirectional traffic as one shared path. Do not hand-code separate response coordinates.
+- Every component defines bounds, parent ownership, internal label/content areas, and docking ports. Labels must fit their boxes. Child components and controls must remain inside their parent; siblings must not overlap.
+- Route orthogonal connections around unrelated components, text, and controls. Derive geometry from the same layout used for drawing. Remove decorative lines that could be mistaken for protocol connections.
+- Animate connection growth toward its destination, then move a readable payload label back along the same path. Do not substitute an unlabeled dot for data. Animations remain finite; reduced motion shows a readable completed state.
+- Validate layout and routing geometrically: containment, label fit, sibling overlap, valid docking, obstacle avoidance, and connection deduplication. Exercise every slide and all Run examples. Include negative checks so intentionally broken geometry is rejected.
+- Maintain deterministic screenshot baselines for every slide in both themes and representative mobile views. Include controlled intermediate animation frames as well as completed states. Use fixed fonts, viewport, pixel ratio, reduced-motion settings, and a pinned browser environment.
+- Generate a contact sheet of the rendered slide matrix for human review. Inspect it and relevant full-size screenshots before accepting new or changed baselines. Never update snapshots blindly to make CI pass.
+- CI must run geometric, behavioral, and visual checks and upload the screenshot report/contact sheet, with actual/expected/diff evidence on failures. A passing DOM/control test does not establish visual correctness.
+- Keep the minimal appearance and existing accessibility, pan/zoom, touch, replay, and current-example behavior. Use labeled, meaningful example values rather than unexplained placeholder drawings.

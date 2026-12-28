@@ -14,17 +14,16 @@ npm run dev
 ```sh
 npm run build
 npm run format:check
-npx playwright install chromium
 npm test
 ```
 
-If your home directory is read-only, use `npm --cache /tmp/conductor-npm-cache ci`. To reuse an installed browser, run `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm test`. Browser binaries can use `PLAYWRIGHT_BROWSERS_PATH=/tmp/conductor-browsers` for installation and testing.
+If your home directory is read-only, use `npm --cache /tmp/conductor-npm-cache ci`. To reuse an installed browser, run `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm test`. The visual suite uses the npm-pinned browser described below.
 
 Browser checks cover the first directory request and response, finite animation/replay, navigation, current-example execution, pure theme backgrounds, reduced motion, keyboard panning, zoom/reset, and mobile pinch gestures.
 
 ## Embed
 
-Copy the `tutorial` directory into a browser-only React application. Install compatible versions of `react`, `react-dom`, `konva`, `react-konva`, and `lucide-react` from this repository’s package manifest, then import the stylesheet once:
+Copy the `tutorial` directory into a browser-only React application. Install compatible versions of `react`, `react-dom`, `konva`, `react-konva`, and `lucide-react` from this repository’s package manifest, plus `@fontsource/ibm-plex-mono`, then import the stylesheet once:
 
 ```tsx
 import { ConductorTutorial } from './tutorial/ConductorTutorial';
@@ -41,18 +40,19 @@ import './tutorial/tutorial.css';
 
 ## Responsibilities
 
-| Unit                                                    | Owns                                                                                  |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `ConductorTutorial`                                     | Slide selection, theme, and information-panel visibility.                             |
-| `SlideNavigation`, `InfoPanel`                          | Navigation controls and contextual help.                                              |
-| `SlideWorkspace`                                        | The selected example and one-shot animation lifecycle.                                |
-| `Diagram`, `ViewportControls`                           | Canvas integration and semantic interaction controls.                                 |
-| `canvas/Architecture`, `canvas/primitives`              | Structural drawing and simple visual primitives.                                      |
-| `canvas/FlowLayer`                                      | Message paths and packet interpolation.                                               |
-| `hooks/useCanvasViewport`                               | Fit, resize, pan, zoom, and pinch handling.                                           |
-| `hooks/useSlideAnimation`                               | A finite requestAnimationFrame timeline with cleanup.                                 |
-| `hooks/useReducedMotion`                                | Motion preference and system preference updates.                                      |
-| `model`, `geometry`, `examples`, `scenes`, `references` | Typed contracts, spatial layout, fixed programs, slide content, and source citations. |
+| Unit                                                              | Owns                                                                                                          |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `ConductorTutorial`                                               | Slide selection, theme, and information-panel visibility.                                                     |
+| `SlideNavigation`, `InfoPanel`                                    | Navigation controls and contextual help.                                                                      |
+| `SlideWorkspace`                                                  | The selected example and one-shot animation lifecycle.                                                        |
+| `Diagram`, `ViewportControls`                                     | Canvas integration and semantic interaction controls.                                                         |
+| `canvas/Architecture`, `canvas/primitives`                        | Structural drawing and simple visual primitives.                                                              |
+| `canvas/FlowLayer`                                                | Message paths and packet interpolation.                                                                       |
+| `hooks/useCanvasViewport`                                         | Fit, resize, pan, zoom, and pinch handling.                                                                   |
+| `hooks/useSlideAnimation`                                         | A finite requestAnimationFrame timeline with cleanup.                                                         |
+| `hooks/useReducedMotion`                                          | Motion preference and system preference updates.                                                              |
+| `model`, `layout`, `geometry`, `examples`, `scenes`, `references` | Typed contracts, component bounds, connection endpoints, fixed programs, slide content, and source citations. |
+| `routing`, `flowPresentation`, `layoutValidation`                 | Obstacle-aware paths, deterministic animation frames, and geometric invariants.                               |
 
 Scene IDs are stable. Reordering a slide must not change which nodes, paths, or example it presents. Geometry uses a shared logical coordinate system; the viewport transforms the canvas and HTML Run control together.
 
@@ -79,4 +79,37 @@ Scene IDs are stable. Reordering a slide must not change which nodes, paths, or 
 
 ## Deployment
 
-The GitHub Actions workflow validates pull requests and deploys the static site on pushes to `main` or manual dispatch. This redesign stays on `feat/minimal-konva-tour`; pushing that branch does not replace the deployed main version. Relative asset paths support the GitHub Pages repository subpath.
+The GitHub Actions workflow validates pull requests and deploys the static site on pushes to `main` or manual dispatch. Follow-up GUI corrections stay on `fix/diagram-layout-validation`; pushing that branch does not replace the deployed main version. Relative asset paths support the GitHub Pages repository subpath.
+
+## GUI correctness and visual review
+
+- `layout.ts` owns component bounds, parents, label areas, and frontend content/control areas. Internal labels stay inside boxes; frontend and runner use matching rows.
+- `geometry.ts` describes physical connections using typed node/port endpoints. Request and response phases reference the same connection. `routing.ts` derives orthogonal paths around occupied bounds instead of maintaining response coordinate arrays.
+- `flowPresentation.ts` calculates deterministic growth and payload-label movement. One rendered path represents a bidirectional connection. The former decorative conduit line and unlabeled pair-circle placeholder are removed.
+- `layoutValidation.ts` and the layout/routing tests verify containment, text fit, sibling separation, docking, obstacle avoidance, and deduplication. Negative cases demonstrate that violations are rejected.
+- The bundled IBM Plex Mono font loads before the first slide mounts. Tests measure rendered text against the layout contract. `useCanvasViewport` measures before painting so Reset returns to the measured initial view.
+
+### Run the checks
+
+```sh
+npm run build
+npm run format:check
+npm test
+npm run visual:report
+```
+
+The npm lockfile pins the test browser (`@sparticuz/chromium` 158.0.1, engine 158.0.8127.0) and Playwright. The test runtime uses CPU rendering, grayscale text antialiasing, and the same bundled font locally and on the Ubuntu 24.04 CI runner; a separate Playwright browser download is not required. The browser is used only for disposable test contexts. An executable override is suitable for behavioral diagnosis, but visual tests reject an engine-version mismatch.
+
+### Review a visual change
+
+1. Run the geometric and behavioral tests and resolve failures before generating candidate baselines.
+2. Generate candidates with `npm run test:visual -- --update-snapshots`.
+3. Run `npm run visual:report`. Inspect every desktop slide in both theme contact sheets, the mobile sheet, and the controlled animation frames in `test-results/visual-review/`. Open full-size captures from `test-results/visual-current/` wherever detail is unclear.
+4. Reject captures with missing controls, partial rasterization, clipping, obscured labels, or misleading connections. Baseline generation is not visual approval.
+5. Rerun `npm test` without updating snapshots. Commit only the reviewed images in `tests/visual-baselines/` with their relevant code/test changes.
+
+The matrix covers all 18 slides in both themes, representative mobile views, and intermediate request-growth and response-label frames. Tests freeze viewport size, pixel ratio, locale, timezone, motion, and animation time. Missing or changed baselines fail normal runs. A small antialiasing tolerance is configured; geometric checks independently reject overlaps and invalid routing.
+
+CI always generates contact sheets and uploads the `gui-validation` artifact, containing the HTML report, current captures, and failure screenshots/traces. Screenshot failures include actual/expected/diff evidence. Generated review material belongs in ignored `test-results/` and `playwright-report/`, not application source.
+
+The CI failure reporter also supports opt-in `GUI_DIAGNOSTICS=1` to expose one failing render as capped preview chunks when artifact downloads are unavailable. A round-trip test verifies that annotation transport preserves the image bytes. Keep this option off during normal runs.

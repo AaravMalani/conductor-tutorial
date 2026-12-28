@@ -1,46 +1,40 @@
 import { Circle, Ellipse, Group, Line, Rect, Text } from './konva';
+import { contentBounds, labelBounds, type Frame } from '../layout';
 import type { Theme } from '../model';
-import type { Frame } from '../geometry';
-export const FONT = 'monospace';
+export const FONT = 'IBM Plex Mono';
 export function FrameBox({
   frame,
   active,
   theme,
-  container = false,
 }: {
   frame: Frame;
   active: boolean;
   theme: Theme;
-  container?: boolean;
 }) {
-  const color = active ? theme.accent : theme.line;
+  const label = labelBounds(frame),
+    content = contentBounds(frame);
   return (
-    <Group x={frame.x} y={frame.y} listening={false}>
-      <Text
-        text={frame.label}
-        y={-24}
-        fontSize={15}
-        fontFamily={FONT}
-        fill={active ? theme.accent : theme.text}
-      />
+    <Group listening={false}>
       <Rect
+        x={frame.x}
+        y={frame.y}
         width={frame.width}
         height={frame.height}
         cornerRadius={3}
-        stroke={color}
+        stroke={active ? theme.accent : theme.line}
         strokeWidth={active ? 1.6 : 1}
         fill={theme.background}
       />
-      {!container && (
-        <Text
-          text={frame.sub ?? ''}
-          x={14}
-          y={19}
-          width={frame.width - 28}
-          fontSize={13}
-          fontFamily={FONT}
-          fill={theme.muted}
-        />
+      <Text
+        {...label}
+        text={frame.label}
+        fontSize={14}
+        verticalAlign="middle"
+        fontFamily={FONT}
+        fill={active ? theme.accent : theme.text}
+      />
+      {frame.sub && (
+        <Text {...content} text={frame.sub} fontSize={12} fontFamily={FONT} fill={theme.muted} />
       )}
     </Group>
   );
@@ -56,8 +50,10 @@ export function InternetBadge({
 }) {
   const color = active ? theme.accent : theme.line;
   return (
-    <Group x={frame.x} y={frame.y} listening={false}>
+    <Group listening={false}>
       <Rect
+        x={frame.x}
+        y={frame.y}
         width={frame.width}
         height={frame.height}
         stroke={color}
@@ -65,35 +61,19 @@ export function InternetBadge({
         cornerRadius={3}
         fill={theme.background}
       />
-      <Circle x={27} y={frame.height / 2} radius={10} stroke={color} strokeWidth={1} />
-      <Ellipse
-        x={27}
-        y={frame.height / 2}
-        radiusX={4}
-        radiusY={10}
-        stroke={color}
-        strokeWidth={1}
-      />
-      <Line points={[17, frame.height / 2, 37, frame.height / 2]} stroke={color} strokeWidth={1} />
+      <Group x={frame.x + 27} y={frame.y + frame.height / 2}>
+        <Circle radius={10} stroke={color} strokeWidth={1} />
+        <Ellipse radiusX={4} radiusY={10} stroke={color} strokeWidth={1} />
+        <Line points={[-10, 0, 10, 0]} stroke={color} strokeWidth={1} />
+      </Group>
       <Text
-        x={48}
-        y={frame.height / 2 - 7}
+        {...labelBounds(frame)}
         text={frame.label}
         fontSize={14}
+        verticalAlign="middle"
         fontFamily={FONT}
         fill={active ? theme.accent : theme.text}
       />
-    </Group>
-  );
-}
-export function PairDisplay({ theme }: { theme: Theme }) {
-  return (
-    <Group x={250} y={418} listening={false}>
-      <Circle radius={8} stroke={theme.line} />
-      <Circle x={32} radius={8} stroke={theme.line} />
-      <Circle radius={2} fill={theme.text} />
-      <Circle x={32} radius={2} fill={theme.text} />
-      <Line points={[8, 0, 24, 0]} stroke={theme.line} />
     </Group>
   );
 }
