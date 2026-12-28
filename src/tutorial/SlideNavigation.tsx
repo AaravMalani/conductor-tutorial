@@ -40,7 +40,7 @@ export function SlideNavigation({
         </button>
       </div>
       <div className="slide-tools">
-        <button onClick={onReplay} aria-label="Replay slide">
+        <button onClick={onReplay} disabled={index === 0} aria-label="Replay slide">
           <RotateCcw size={15} />
         </button>
         <button

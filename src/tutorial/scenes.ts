@@ -3,6 +3,17 @@ import { flows } from './geometry';
 import { coreNodes, pluginNodes, moduleNodes, moduleLoaderNodes } from './examples';
 export const scenes: Slide[] = [
   {
+    id: 'intro',
+    title: 'Follow a program through Conductor',
+    caption: 'Choose Next to begin. Nothing moves until you do.',
+    detail:
+      'A conceptual walkthrough for new contributors. The fixed examples simulate the architecture locally; they do not execute Python or download plugins.',
+    nodes: [],
+    focus: [],
+    flows: [],
+    example: 'arithmetic',
+  },
+  {
     id: 'language-request',
     title: 'Request the language directory',
     caption:

@@ -95,13 +95,25 @@ export function ConductorTutorial({ className = '', initialStep = 0 }: Conductor
       />
       <main aria-label={scene.title}>
         <h1 className="sr-only">Conductor architecture tutorial</h1>
-        <SlideWorkspace
-          key={scene.id}
-          scene={scene}
-          theme={dark ? themes.dark : themes.light}
-          replay={replay}
-          reduced={reduced}
-        />
+        {scene.id === 'intro' ? (
+          <section className="tour-intro">
+            <h2>{scene.title}</h2>
+            <p>How does a browser run Python and open a visualization?</p>
+            <p>
+              Follow the frontend, a separate Worker, and the components they load: an evaluator,
+              plugins, and modules.
+            </p>
+            <p className="slide-caption">{scene.caption}</p>
+          </section>
+        ) : (
+          <SlideWorkspace
+            key={scene.id}
+            scene={scene}
+            theme={dark ? themes.dark : themes.light}
+            replay={replay}
+            reduced={reduced}
+          />
+        )}
       </main>
       {infoOpen && (
         <InfoPanel

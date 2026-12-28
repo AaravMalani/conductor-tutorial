@@ -28,10 +28,11 @@ for (const dark of [false, true])
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await openSlide(page, scene.id, dark);
-      await expect(page.locator('.diagram-viewport')).toHaveAttribute(
-        'data-animation-state',
-        'complete',
-      );
+      if (scene.id !== 'intro')
+        await expect(page.locator('.diagram-viewport')).toHaveAttribute(
+          'data-animation-state',
+          'complete',
+        );
       await page.evaluate(
         () =>
           new Promise<void>((resolve) =>
@@ -65,6 +66,7 @@ for (const frame of [
     await page.clock.install({ time: 0 });
     await page.clock.pauseAt(1000);
     await page.goto('/');
+    await page.getByRole('button', { name: 'Next slide' }).click();
     await expect(page.locator('.diagram-viewport')).toBeAttached();
     await page.clock.runFor(frame.time);
     await expect(page.locator('.diagram-viewport')).toHaveAttribute('data-phase', frame.phase);
@@ -78,6 +80,7 @@ for (const frame of [
 }
 test('the bundled font fits actual label and content bounds', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Next slide' }).click();
   await expect(page.locator('.diagram-viewport')).toBeAttached();
   const families = await page
     .locator('.conductor-tutorial, .slide-caption, .run-example')
