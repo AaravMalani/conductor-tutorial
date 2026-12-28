@@ -1,0 +1,113 @@
+import type { NodeId, Point } from './model';
+export type Bounds = Point & { width: number; height: number };
+export type Frame = Bounds & { label: string; sub?: string; badge?: boolean; parent?: NodeId };
+export const WORLD = { width: 1100, height: 750 };
+export const frames: Record<NodeId, Frame> = {
+  frontend: { x: 55, y: 220, width: 400, height: 480, label: 'Frontend' },
+  runner: { x: 675, y: 220, width: 400, height: 480, label: 'Runner' },
+  languages: { x: 745, y: 65, width: 305, height: 55, label: 'Language Directory', badge: true },
+  bundle: { x: 745, y: 145, width: 305, height: 55, label: 'py-slang / evaluator.js', badge: true },
+  plugins: { x: 55, y: 65, width: 285, height: 55, label: 'Plugin Directory', badge: true },
+  modules: { x: 375, y: 65, width: 310, height: 55, label: 'Module Directory', badge: true },
+  evaluator: {
+    x: 705,
+    y: 245,
+    width: 340,
+    height: 70,
+    label: 'Python evaluator',
+    sub: 'Py2JS',
+    parent: 'runner',
+  },
+  module: {
+    x: 705,
+    y: 355,
+    width: 340,
+    height: 55,
+    label: 'rune module',
+    sub: 'exports + data interface',
+    parent: 'runner',
+  },
+  hostBridge: {
+    x: 85,
+    y: 435,
+    width: 340,
+    height: 60,
+    label: 'Host bridge',
+    sub: 'host plugin / Conduit',
+    parent: 'frontend',
+  },
+  runnerBridge: {
+    x: 705,
+    y: 435,
+    width: 340,
+    height: 60,
+    label: 'Runner bridge',
+    sub: 'runner plugin / Conduit',
+    parent: 'runner',
+  },
+  hostPlugin: {
+    x: 85,
+    y: 525,
+    width: 340,
+    height: 60,
+    label: 'Web plugin',
+    sub: 'displays structured data',
+    parent: 'frontend',
+  },
+  runnerPlugin: {
+    x: 705,
+    y: 525,
+    width: 340,
+    height: 60,
+    label: 'Runner plugin',
+    sub: 'produces structured data',
+    parent: 'runner',
+  },
+  hostLoader: {
+    x: 85,
+    y: 615,
+    width: 340,
+    height: 60,
+    label: 'Module loader',
+    sub: 'host / resolves location',
+    parent: 'frontend',
+  },
+  runnerLoader: {
+    x: 705,
+    y: 615,
+    width: 340,
+    height: 60,
+    label: 'Module loader',
+    sub: 'runner / loads exports',
+    parent: 'runner',
+  },
+};
+export const frontendContent = {
+  code: { x: 85, y: 248, width: 340, height: 54 },
+  run: { x: 85, y: 310, width: 72, height: 30 },
+  output: { x: 85, y: 362, width: 340, height: 20 },
+} satisfies Record<string, Bounds>;
+export function labelBounds(frame: Frame): Bounds {
+  if (!frame.parent && !frame.badge)
+    return { x: frame.x, y: frame.y - 26, width: frame.label.length * 8.4, height: 20 };
+  return {
+    x: frame.x + (frame.badge ? 48 : 14),
+    y: frame.y + (frame.badge ? (frame.height - 19) / 2 : 13),
+    width: frame.width - (frame.badge ? 62 : 28),
+    height: 19,
+  };
+}
+export function contentBounds(frame: Frame): Bounds {
+  return { x: frame.x + 14, y: frame.y + 37, width: frame.width - 28, height: frame.height - 39 };
+}
+export function contains(outer: Bounds, inner: Bounds): boolean {
+  return (
+    inner.x >= outer.x &&
+    inner.y >= outer.y &&
+    inner.x + inner.width <= outer.x + outer.width &&
+    inner.y + inner.height <= outer.y + outer.height
+  );
+}
+export function overlaps(a: Bounds, b: Bounds): boolean {
+  return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+}
