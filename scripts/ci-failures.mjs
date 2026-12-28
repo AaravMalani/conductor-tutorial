@@ -24,9 +24,12 @@ async function visit(suite) {
       console.log(`::error title=${escape(spec.title)}::${escape(message.slice(0, 5000))}`);
       if (process.env.GUI_DIAGNOSTICS === '1' && !previewed) {
         previewed = true;
+        console.log(
+          `::notice title=GUI attachment names::${escape(JSON.stringify(result.attachments?.map((item) => item.name)))}`,
+        );
         for (const kind of ['actual', 'diff']) {
           const attachment = result.attachments?.find(
-            (item) => item.name.endsWith(`-${kind}`) && item.contentType === 'image/png',
+            (item) => item.name.includes(`-${kind}`) && item.contentType === 'image/png',
           );
           if (!attachment?.path) continue;
           const image = await readFile(attachment.path);
