@@ -27,14 +27,21 @@ async function visit(suite) {
         console.log(
           `::notice title=GUI attachment names::${escape(JSON.stringify(result.attachments?.map((item) => item.name)))}`,
         );
-        for (const kind of ['actual', 'diff']) {
+        for (const kind of ['actual']) {
           const attachment = result.attachments?.find(
             (item) => item.name.includes(`-${kind}`) && item.contentType === 'image/png',
           );
           if (!attachment?.path) continue;
           const image = await readFile(attachment.path);
-          if (image.length < 45000)
-            console.log(`::notice title=GUI diagnostic ${kind}::${image.toString('base64')}`);
+          if (image.length < 45000) {
+            const encoded = image.toString('base64');
+            for (let offset = 0; offset < encoded.length; offset += 3000) {
+              const index = String(offset / 3000).padStart(3, '0');
+              console.log(
+                `::notice title=GUI diagnostic ${kind} ${index}::${encoded.slice(offset, offset + 3000)}`,
+              );
+            }
+          }
         }
       }
     }
