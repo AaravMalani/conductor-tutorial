@@ -9,7 +9,9 @@
     "test": "playwright test",
     "preview": "vite preview --host 0.0.0.0",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:visual": "playwright test tests/visual.spec.ts",
+    "visual:report": "node scripts/visual-contact-sheet.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^6.0.1",
