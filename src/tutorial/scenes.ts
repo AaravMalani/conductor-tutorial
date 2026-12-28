@@ -3,6 +3,17 @@ import { flows } from './geometry';
 import { coreNodes, pluginNodes, moduleNodes, moduleLoaderNodes } from './examples';
 export const scenes: Slide[] = [
   {
+    id: 'intro',
+    title: 'Follow a program through Conductor',
+    caption: 'Choose Next to begin. Nothing moves until you do.',
+    detail:
+      'A conceptual walkthrough for new contributors. The fixed examples simulate the architecture locally; they do not execute Python or download plugins.',
+    nodes: [],
+    focus: [],
+    flows: [],
+    example: 'arithmetic',
+  },
+  {
     id: 'language-request',
     title: 'Request the language directory',
     caption:
@@ -32,17 +43,17 @@ export const scenes: Slide[] = [
     caption:
       'The frontend creates a browser Worker. Startup code constructs its Conduit and registers the runner bridge, which creates the Python evaluator.',
     detail:
-      'The runner is an execution environment; the evaluator processes the program. Conductor’s initialise(Evaluator) helper connects the runner side.',
+      'The runner is an execution environment; the evaluator processes the program. Inside the Worker, initialise(Evaluator) constructs its Conduit (sending HELLO immediately), then registers RunnerPlugin, whose constructor creates the evaluator. This is local construction, not a frontend object crossing the Worker boundary.',
     nodes: [...coreNodes, 'bundle'],
     focus: ['runner', 'evaluator'],
-    flows: [flows.boot],
+    flows: [flows.boot, flows.initialise],
     example: 'arithmetic',
   },
   {
     id: 'connection',
     title: 'Connect the two environments',
     caption:
-      'A Conduit on each side checks protocol compatibility. Plugins communicate through named, bidirectional channels.',
+      'HELLO starts during each Conduit’s construction, before the runner constructs its evaluator. The peers check compatibility while startup proceeds. Plugins communicate through named, bidirectional channels.',
     detail:
       'The frontend awaits conduit.ready. Connection readiness does not imply that optional plugins or evaluations have finished. Conduits manage the link; Conductor is the framework.',
     nodes: coreNodes,
@@ -89,12 +100,12 @@ export const scenes: Slide[] = [
     id: 'output',
     title: 'Return output',
     caption:
-      'print(1 + 2) sends the text “3” to the frontend. Output, errors, and evaluation results are different message kinds.',
+      'print(1 + 2) originates in the evaluator, passes through the runner bridge and host bridge, then appears in the frontend. Output, errors, and evaluation results are different message kinds.',
     detail:
       'Py2JS forwards print through sendOutput. A bare expression is not a visible final result in this evaluator. Current Conductor uses tagged __stdio messages.',
     nodes: coreNodes,
     focus: ['frontend', 'runnerBridge'],
-    flows: [flows.output],
+    flows: [flows.evaluatorOutput, flows.output, flows.renderOutput],
     example: 'arithmetic',
     showResult: true,
   },
@@ -114,19 +125,19 @@ export const scenes: Slide[] = [
     id: 'load-plugin',
     title: 'Resolve and load a web plugin',
     caption:
-      'The host resolves the requested plugin ID, loads its web entry point, and registers it with the Conduit and tab service.',
+      'The frontend’s host-loading callback resolves the Data visualizer ID, imports its web entry point, and registers it through the host plugin and tab service.',
     detail:
       'The frontend checks built-in plugins first. External web plugins resolve through the configurable plugin catalog or a module-provided tab URL.',
     nodes: [...pluginNodes, 'plugins'],
     focus: ['plugins', 'hostPlugin'],
-    flows: [flows.pluginRequest, flows.pluginResponse],
+    flows: [flows.pluginRequest, flows.pluginResponse, flows.pluginRegister],
     example: 'data',
   },
   {
     id: 'plugin-channel',
     title: 'Connect the visualization',
     caption:
-      'The runner and web plugins attach to an agreed channel. Structured data becomes a small visualization in the frontend.',
+      'The bundled Data visualizer adapter sends pair(1, 2) over its channel. The externally loaded Data visualizer displays its two fields in the frontend.',
     detail:
       'The fixed example draw_data(pair(1, 2)) illustrates a reusable host visualization receiving evaluator-specific computation through a shared message format.',
     nodes: pluginNodes,
@@ -168,7 +179,7 @@ export const scenes: Slide[] = [
       'The host reads modules.json and derives bundles/<moduleName>.js. The loader response crosses a named channel; the runner then imports the bundle.',
     nodes: [...moduleLoaderNodes, 'modules'],
     focus: ['hostLoader', 'runnerLoader', 'modules'],
-    flows: [flows.moduleRequest, flows.catalog, flows.moduleResponse],
+    flows: [flows.moduleRequest, flows.catalog, flows.catalogResponse, flows.moduleResponse],
     example: 'rune',
   },
   {
@@ -197,14 +208,21 @@ export const scenes: Slide[] = [
   },
   {
     id: 'module-display',
-    title: 'Open a module display',
+    title: 'Load the Rune tab in the frontend',
     caption:
-      'When a module needs a frontend display, it requests a declared host tab. show(heart) can then produce a visual response.',
+      'The rune module requests its declared Rune tab. The frontend resolves and imports tabs/Rune.js, registers the Rune tab, then receives heart data over the rune channel.',
     detail:
       'The runner loader supplies a loadTab callback. The host resolves the tab bundle separately from the module function bundle. Not every module needs a display.',
-    nodes: moduleNodes,
+    nodes: [...moduleNodes, 'hostPlugin', 'tabBundle'],
     focus: ['module', 'hostPlugin'],
-    flows: [flows.moduleCall, flows.loadTab],
+    flows: [
+      flows.moduleCall,
+      flows.loadTab,
+      flows.tabRequest,
+      flows.tabResponse,
+      flows.tabRegister,
+      flows.runeDisplay,
+    ],
     example: 'rune',
     showResult: true,
   },
@@ -215,7 +233,7 @@ export const scenes: Slide[] = [
       'The frontend hosts the experience. Evaluators execute programs, modules expose functions, and plugins connect capabilities through Conductor.',
     detail:
       'This is a conceptual simulation informed by the linked source snapshots. It does not run Python or fetch external plugins. Replay a slide or run the fixed example to follow a path again.',
-    nodes: [...moduleNodes, 'languages', 'plugins', 'modules', 'bundle'],
+    nodes: [...moduleNodes, 'hostPlugin', 'tabBundle', 'languages', 'plugins', 'modules', 'bundle'],
     focus: [],
     flows: [],
     example: 'rune',

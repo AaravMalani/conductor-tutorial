@@ -245,3 +245,16 @@
     padding: 16px;
   }
 }
+
+.conductor-tutorial .tour-intro {
+  max-width: 620px;
+  padding: clamp(48px, 12vh, 140px) 0;
+}
+.conductor-tutorial .tour-intro h2 {
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.conductor-tutorial .tour-intro p {
+  color: var(--muted);
+}

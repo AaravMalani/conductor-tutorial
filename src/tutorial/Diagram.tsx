@@ -7,6 +7,7 @@ import type { Flow, NodeId, Theme } from './model';
 import { useCanvasViewport } from './hooks/useCanvasViewport';
 import { Architecture } from './canvas/Architecture';
 import { FlowLayer } from './canvas/FlowLayer';
+import { workerOpacity } from './workerEntrance';
 import { ViewportControls } from './ViewportControls';
 
 type Props = {
@@ -18,6 +19,7 @@ type Props = {
   progress: number;
   onRun: () => void;
   showResult: boolean;
+  bootProgress?: number;
 };
 /** A pannable, zoomable Konva view with semantic HTML controls and equivalent text. */
 export function Diagram({
@@ -29,6 +31,7 @@ export function Diagram({
   progress,
   onRun,
   showResult,
+  bootProgress,
 }: Props) {
   const viewport = useCanvasViewport();
   const { view, size } = viewport;
@@ -44,6 +47,8 @@ export function Diagram({
         role="region"
         aria-label="Architecture canvas. Drag to pan, scroll to zoom. Arrow keys pan; plus and minus zoom; Home resets the view."
         data-animation-state={progress === 1 ? 'complete' : 'running'}
+        data-worker-opacity={workerOpacity('runner', bootProgress).toFixed(2)}
+        data-evaluator-opacity={workerOpacity('evaluator', bootProgress).toFixed(2)}
         data-phase={phase?.id ?? 'overview'}
         data-connections={presentation.connections.length}
         data-payload={presentation.payload?.text ?? ''}
@@ -95,6 +100,7 @@ export function Diagram({
                 theme={theme}
                 example={example}
                 showResult={showResult}
+                bootProgress={bootProgress}
               />
               <FlowLayer presentation={presentation} theme={theme} />
             </Layer>
@@ -123,7 +129,17 @@ export function Diagram({
           </button>
         </div>
         <div className="sr-only">
-          <p>Visible components: {nodes.map((id) => frames[id].label).join(', ')}.</p>
+          <p>
+            Visible components:{' '}
+            {nodes
+              .map((id) =>
+                id === 'hostPlugin' && example.visualization === 'rune'
+                  ? 'Rune tab'
+                  : frames[id].label,
+              )
+              .join(', ')}
+            .
+          </p>
           <pre>{example.code}</pre>
           <p aria-live="polite">
             {phase?.label ?? 'Architecture overview'}

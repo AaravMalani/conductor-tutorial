@@ -79,7 +79,7 @@ Scene IDs are stable. Reordering a slide must not change which nodes, paths, or 
 
 ## Deployment
 
-The GitHub Actions workflow validates pull requests and deploys the static site on pushes to `main` or manual dispatch. Follow-up GUI corrections stay on `fix/diagram-layout-validation`; pushing that branch does not replace the deployed main version. Relative asset paths support the GitHub Pages repository subpath.
+The GitHub Actions workflow validates pull requests and deploys the static site on pushes to `main` or manual dispatch. Follow-up GUI corrections use a new branch from merged main; pushing a feature branch does not replace the deployed main version. Relative asset paths support the GitHub Pages repository subpath.
 
 ## GUI correctness and visual review
 
@@ -108,8 +108,20 @@ The npm lockfile pins the test browser (`@sparticuz/chromium` 158.0.1, engine 15
 4. Reject captures with missing controls, partial rasterization, clipping, obscured labels, or misleading connections. Baseline generation is not visual approval.
 5. Rerun `npm test` without updating snapshots. Commit only the reviewed images in `tests/visual-baselines/` with their relevant code/test changes.
 
-The matrix covers all 18 slides in both themes, representative mobile views, and intermediate request-growth and response-label frames. Tests freeze viewport size, pixel ratio, locale, timezone, motion, and animation time. Missing or changed baselines fail normal runs. A small antialiasing tolerance is configured; geometric checks independently reject overlaps and invalid routing.
+The matrix covers all 19 slides in both themes, representative mobile views, and intermediate request-growth, response-label, and Worker entrance frames. Tests freeze viewport size, pixel ratio, locale, timezone, motion, and animation time. Missing or changed baselines fail normal runs. A small antialiasing tolerance is configured; geometric checks independently reject overlaps and invalid routing.
 
 CI always generates contact sheets and uploads the `gui-validation` artifact, containing the HTML report, current captures, and failure screenshots/traces. Screenshot failures include actual/expected/diff evidence. Generated review material belongs in ignored `test-results/` and `playwright-report/`, not application source.
 
 The CI failure reporter also supports opt-in `GUI_DIAGNOSTICS=1` to expose one failing render as capped preview chunks when artifact downloads are unavailable. A round-trip test verifies that annotation transport preserves the image bytes. Keep this option off during normal runs.
+
+### Runtime sequence and concrete displays
+
+- The static introduction mounts no canvas or animation. Next enters the directory request; each payload phase lasts seven seconds.
+- The frontend creates `new Worker(evaluatorURL, { type: 'module' })`. Inside that Worker, `initialise(Evaluator)` constructs a runner Conduit, then registers `RunnerPlugin`, whose constructor creates the evaluator. The entrance animation presents these ownership boundaries in that order.
+- Conduit construction calls `ConnectionProtocol.start`, which sends HELLO immediately. Evaluator construction therefore follows the start of HELLO negotiation; it does not precede HELLO. The frontend awaits `conduit.ready` before application traffic. The compatibility slide isolates that negotiation for explanation rather than implying a separate READY wire message.
+- Py2JS forwards printed output through `sendOutput`: evaluator → runner bridge → host bridge → output area.
+- The Data visualizer adapter and module-loader runner plugin come with the evaluator bundle. The host bridge and host module loader come with the frontend. The visualizer web bundle, rune module bundle, and Rune tab bundle are external loads.
+- `draw_data(pair(1, 2))` displays two adjacent fields containing 1 and 2. This is a fixed pair illustration, not a general-purpose evaluator or visualizer.
+- The rune module calls its loader-provided `loadTab('Rune')`. The frontend resolves and imports `tabs/Rune.js`, then registers the concrete Rune tab through its host plugin. The rune channel carries display data after the tab is available. The diagram groups this lazy display setup on one slide.
+
+These details are supported by the pinned links in Information, including Conductor initialization/HELLO, the frontend's plugin-loading callback, and the rune module implementation. Bundle download arrows show their current direction; actual bidirectional channels retain one shared path.

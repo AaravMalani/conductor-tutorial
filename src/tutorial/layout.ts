@@ -1,12 +1,19 @@
 import type { NodeId, Point } from './model';
 export type Bounds = Point & { width: number; height: number };
-export type Frame = Bounds & { label: string; sub?: string; badge?: boolean; parent?: NodeId };
+export type Frame = Bounds & {
+  label: string;
+  sub?: string;
+  badge?: boolean;
+  parent?: NodeId;
+  contentWidth?: number;
+};
 export const WORLD = { width: 1100, height: 750 };
 export const frames: Record<NodeId, Frame> = {
+  tabBundle: { x: 375, y: 135, width: 310, height: 50, label: 'rune / Rune.js', badge: true },
   frontend: { x: 55, y: 220, width: 400, height: 480, label: 'Frontend' },
-  runner: { x: 675, y: 220, width: 400, height: 480, label: 'Runner' },
+  runner: { x: 675, y: 220, width: 400, height: 480, label: 'Runner · Web Worker' },
   languages: { x: 745, y: 65, width: 305, height: 55, label: 'Language Directory', badge: true },
-  bundle: { x: 745, y: 145, width: 305, height: 55, label: 'py-slang / evaluator.js', badge: true },
+  bundle: { x: 745, y: 135, width: 305, height: 50, label: 'py-slang / evaluator.js', badge: true },
   plugins: { x: 55, y: 65, width: 285, height: 55, label: 'Plugin Directory', badge: true },
   modules: { x: 375, y: 65, width: 310, height: 55, label: 'Module Directory', badge: true },
   evaluator: {
@@ -15,7 +22,7 @@ export const frames: Record<NodeId, Frame> = {
     width: 340,
     height: 70,
     label: 'Python evaluator',
-    sub: 'Py2JS',
+    sub: 'Py2JS · evaluator.js',
     parent: 'runner',
   },
   module: {
@@ -24,7 +31,7 @@ export const frames: Record<NodeId, Frame> = {
     width: 340,
     height: 55,
     label: 'rune module',
-    sub: 'exports + data interface',
+    sub: 'external · bundle exports',
     parent: 'runner',
   },
   hostBridge: {
@@ -33,7 +40,7 @@ export const frames: Record<NodeId, Frame> = {
     width: 340,
     height: 60,
     label: 'Host bridge',
-    sub: 'host plugin / Conduit',
+    sub: 'bundled · frontend / Conduit',
     parent: 'frontend',
   },
   runnerBridge: {
@@ -42,7 +49,7 @@ export const frames: Record<NodeId, Frame> = {
     width: 340,
     height: 60,
     label: 'Runner bridge',
-    sub: 'runner plugin / Conduit',
+    sub: 'bundled · evaluator.js / Conduit',
     parent: 'runner',
   },
   hostPlugin: {
@@ -50,8 +57,9 @@ export const frames: Record<NodeId, Frame> = {
     y: 525,
     width: 340,
     height: 60,
-    label: 'Web plugin',
-    sub: 'displays structured data',
+    label: 'Data visualizer',
+    contentWidth: 190,
+    sub: 'external · web bundle',
     parent: 'frontend',
   },
   runnerPlugin: {
@@ -59,8 +67,8 @@ export const frames: Record<NodeId, Frame> = {
     y: 525,
     width: 340,
     height: 60,
-    label: 'Runner plugin',
-    sub: 'produces structured data',
+    label: 'Data visualizer adapter',
+    sub: 'bundled · evaluator.js',
     parent: 'runner',
   },
   hostLoader: {
@@ -69,7 +77,7 @@ export const frames: Record<NodeId, Frame> = {
     width: 340,
     height: 60,
     label: 'Module loader',
-    sub: 'host / resolves location',
+    sub: 'bundled · frontend',
     parent: 'frontend',
   },
   runnerLoader: {
@@ -78,7 +86,7 @@ export const frames: Record<NodeId, Frame> = {
     width: 340,
     height: 60,
     label: 'Module loader',
-    sub: 'runner / loads exports',
+    sub: 'bundled · evaluator.js',
     parent: 'runner',
   },
 };
@@ -98,7 +106,12 @@ export function labelBounds(frame: Frame): Bounds {
   };
 }
 export function contentBounds(frame: Frame): Bounds {
-  return { x: frame.x + 14, y: frame.y + 37, width: frame.width - 28, height: frame.height - 39 };
+  return {
+    x: frame.x + 14,
+    y: frame.y + 37,
+    width: frame.contentWidth ?? frame.width - 28,
+    height: frame.height - 39,
+  };
 }
 export function contains(outer: Bounds, inner: Bounds): boolean {
   return (
@@ -111,3 +124,10 @@ export function contains(outer: Bounds, inner: Bounds): boolean {
 export function overlaps(a: Bounds, b: Bounds): boolean {
   return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
 }
+
+export const visualizationContent: Bounds = {
+  x: frames.hostPlugin.x + 230,
+  y: frames.hostPlugin.y + 33,
+  width: 80,
+  height: 25,
+};

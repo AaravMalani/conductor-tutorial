@@ -9,10 +9,11 @@ A minimal visual introduction to Source Academy’s Conductor architecture. No i
 - **Find an evaluator:** follow the frontend’s request to the Language Directory over the internet.
 - **Connect a runner:** see how an evaluator, a browser Worker, and the two Conduits fit together.
 - **Follow a program:** trace file requests, evaluation, and Python output.
-- **Load extensions:** distinguish plugins, modules, their channels, and the evaluator data interface.
+- **Load extensions:** distinguish bundled plugins from external modules and tabs, then see a pair visualizer and the Rune tab.
 
 ## Explore
 
+- Start with the static introduction, then choose **Next** to begin the animations.
 - Follow the growing connection and the data label returning along the same path.
 - Use **Back** and **Next** at the top to move through the slides. Each animation plays once.
 - Select **Replay slide** to repeat an animation, or **Run** to follow the currently displayed example.

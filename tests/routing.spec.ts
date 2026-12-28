@@ -47,6 +47,7 @@ for (const scenario of [
 }
 test('request and response reuse one bidirectional connection and reversed docking points', () => {
   expect(flows.languageRequest.connection).toBe(flows.languageResponse.connection);
+  expect(flows.requestPlugin.connection).toBe(connections.core);
   expect(flows.evaluatorRequest.connection).toBe(flows.evaluatorResponse.connection);
   const nodes: NodeId[] = ['frontend', 'languages'];
   const routed = routeFlows([flows.languageRequest, flows.languageResponse], nodes);
@@ -88,4 +89,22 @@ test('the response is a moving readable label rather than a packet dot', () => {
   expect(first?.text).toBe('Python evaluator URL');
   expect(second?.text).toBe('Python evaluator URL');
   expect([first!.x, first!.y]).not.toEqual([second!.x, second!.y]);
+});
+
+test('bundle downloads are one-way and output begins at the evaluator', () => {
+  const scene = scenes.find((scene) => scene.id === 'evaluator-url')!;
+  const presentation = presentFlows(routeFlows(scene.flows, scene.nodes), 1, scene.nodes);
+  expect(presentation.connections).toHaveLength(1);
+  expect(presentation.connections[0].bidirectional).toBe(false);
+  expect(presentation.connections[0].points.slice(0, 2)).toEqual(
+    Object.values(dock(connections.bundle.to)),
+  );
+  const output = scenes.find((scene) => scene.id === 'output')!.flows;
+  expect(output.map((flow) => flow.id)).toEqual(['evaluator-output', 'output', 'render-output']);
+  expect(output[0].connection.from.node).toBe('evaluator');
+});
+
+test('port directions count toward bends, avoiding unnecessary elbows on downloads', () => {
+  const points = routeConnection(connections.bundle, ['frontend', 'languages', 'bundle']);
+  expect(points).toHaveLength(6);
 });

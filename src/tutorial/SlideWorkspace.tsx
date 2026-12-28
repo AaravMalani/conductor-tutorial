@@ -22,6 +22,7 @@ export function SlideWorkspace({ scene, theme, replay, reduced }: Props) {
         progress={progress}
         onRun={() => setRun((current) => current + 1)}
         showResult={showResult}
+        bootProgress={!run && scene.id === 'runner' ? progress : undefined}
       />
       <p className="slide-caption" aria-live="polite">
         {run ? example.caption : scene.caption}

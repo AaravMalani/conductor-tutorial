@@ -3,7 +3,7 @@ import type { Connection, Endpoint, NodeId, Point } from './model';
 const CLEARANCE = 8;
 const STUB = 12;
 export function dock(endpoint: Endpoint): Point {
-  const frame = frames[endpoint.node];
+  const frame = endpoint.content ? frontendContent[endpoint.content] : frames[endpoint.node];
   const fraction = endpoint.fraction ?? 0.5;
   if (!Number.isFinite(fraction) || fraction < 0 || fraction > 1)
     throw new Error(`Invalid docking fraction for ${endpoint.node}`);
@@ -46,7 +46,9 @@ export function obstaclesFor(connection: Connection, nodes: NodeId[]): Bounds[] 
     ...nodes
       .filter((id) => !frames[id].parent && !frames[id].badge)
       .map((id) => labelBounds(frames[id])),
-    ...Object.values(frontendContent),
+    ...Object.entries(frontendContent)
+      .filter(([id]) => id !== connection.from.content && id !== connection.to.content)
+      .map(([, bounds]) => bounds),
   ];
 }
 const simplify = (points: Point[]): Point[] =>
@@ -103,12 +105,12 @@ export function routeConnection(connection: Connection, nodes: NodeId[]): number
   const first: Entry = {
     x: xs.indexOf(start.x),
     y: ys.indexOf(start.y),
-    direction: 0,
+    direction: connection.from.side === 'left' || connection.from.side === 'right' ? 1 : 2,
     cost: 0,
     score: 0,
     key: '',
   };
-  first.key = key(first.x, first.y, 0);
+  first.key = key(first.x, first.y, first.direction);
   const queue = [first];
   const costs = new Map([[first.key, 0]]);
   const previous = new Map<string, Entry>();
@@ -133,8 +135,11 @@ export function routeConnection(connection: Connection, nodes: NodeId[]): number
       const a = { x: xs[current.x], y: ys[current.y] },
         b = { x: xs[x], y: ys[y] };
       if (obstacles.some((box) => segmentCrosses(a, b, box))) continue;
+      const endDirection = connection.to.side === 'left' || connection.to.side === 'right' ? 1 : 2;
+      const endBend = b.x === end.x && b.y === end.y && direction !== endDirection ? 24 : 0;
       const cost =
         current.cost +
+        endBend +
         Math.abs(a.x - b.x) +
         Math.abs(a.y - b.y) +
         (current.direction && current.direction !== direction ? 24 : 0);

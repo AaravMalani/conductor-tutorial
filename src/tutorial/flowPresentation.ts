@@ -88,7 +88,12 @@ export function presentFlows(
   for (const item of routed.slice(0, index + 1)) latest.set(item.flow.connection.id, item);
   const connections = [...latest].map(([id, item]) => ({
     id,
-    points: id === flow.connection.id && growth < 1 ? trimPath(oriented, growth) : item.points,
+    points:
+      id === flow.connection.id && growth < 1
+        ? trimPath(oriented, growth)
+        : item.flow.direction === 'reverse'
+          ? reversePath(item.points)
+          : item.points,
     active: id === flow.connection.id,
     bidirectional:
       item.flow.connection.bidirectional && (id !== flow.connection.id || growth === 1),
