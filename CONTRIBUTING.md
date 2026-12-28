@@ -98,7 +98,7 @@ npm test
 npm run visual:report
 ```
 
-The npm lockfile pins the test browser (`@sparticuz/chromium` 158.0.1, engine 158.0.8127.0) and Playwright. The test runtime uses CPU rendering and the same bundled font locally and on the Ubuntu 24.04 CI runner; a separate Playwright browser download is not required. The browser is used only for disposable test contexts. An executable override is suitable for behavioral diagnosis, but visual tests reject an engine-version mismatch.
+The npm lockfile pins the test browser (`@sparticuz/chromium` 158.0.1, engine 158.0.8127.0) and Playwright. The test runtime uses CPU rendering, grayscale text antialiasing, and the same bundled font locally and on the Ubuntu 24.04 CI runner; a separate Playwright browser download is not required. The browser is used only for disposable test contexts. An executable override is suitable for behavioral diagnosis, but visual tests reject an engine-version mismatch.
 
 ### Review a visual change
 
@@ -111,3 +111,5 @@ The npm lockfile pins the test browser (`@sparticuz/chromium` 158.0.1, engine 15
 The matrix covers all 18 slides in both themes, representative mobile views, and intermediate request-growth and response-label frames. Tests freeze viewport size, pixel ratio, locale, timezone, motion, and animation time. Missing or changed baselines fail normal runs. A small antialiasing tolerance is configured; geometric checks independently reject overlaps and invalid routing.
 
 CI always generates contact sheets and uploads the `gui-validation` artifact, containing the HTML report, current captures, and failure screenshots/traces. Screenshot failures include actual/expected/diff evidence. Generated review material belongs in ignored `test-results/` and `playwright-report/`, not application source.
+
+The CI failure reporter also supports opt-in `GUI_DIAGNOSTICS=1` to expose one failing render as capped preview chunks when artifact downloads are unavailable. A round-trip test verifies that annotation transport preserves the image bytes. Keep this option off during normal runs.

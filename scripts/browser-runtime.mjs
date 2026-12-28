@@ -3,6 +3,12 @@ import chromium from '@sparticuz/chromium';
 export const browserOptions = {
   executablePath:
     process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ?? (await chromium.executablePath()),
-  args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--font-render-hinting=none'],
+  args: [
+    '--no-sandbox',
+    '--disable-dev-shm-usage',
+    '--disable-gpu',
+    '--disable-lcd-text',
+    '--font-render-hinting=none',
+  ],
   headless: true,
 };
