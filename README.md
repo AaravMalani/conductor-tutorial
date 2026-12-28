@@ -1,34 +1,30 @@
-# Inside Conductor
+# Conductor, step by step
 
-An interactive visual introduction to Source Academy's Conductor system, for new contributors. No interpreter experience needed.
+A minimal visual introduction to Source Academy’s Conductor architecture. No interpreter experience needed.
+
+[Open the published tour](https://aaravmalani.github.io/conductor-tutorial/)
 
 ## What you’ll learn
 
-- **Meet the pieces:** distinguish the frontend, runner, evaluator, and Conduit.
-- **Follow a Python program:** watch the frontend start a runner, supply code, and receive output.
-- **Explore plugins:** see how extensions load, register, and exchange messages over channels.
-- **Understand modules:** follow an import from module discovery to callable functions and optional displays.
+- **Find an evaluator:** follow the frontend’s request to the Language Directory over the internet.
+- **Connect a runner:** see how an evaluator, a browser Worker, and the two Conduits fit together.
+- **Follow a program:** trace file requests, evaluation, and Python output.
+- **Load extensions:** distinguish plugins, modules, their channels, and the evaluator data interface.
 
-## Explore at your own pace
+## Explore
 
-- Move through four chapters, or play the complete animated tour.
-- Pause, replay a step, or change the playback speed.
-- Follow labeled message paths and open technical notes for more detail.
-- Switch between light and dark themes, or use reduced motion.
-- Read the fixed examples without needing to edit or execute any code.
+- Use **Back** and **Next** at the top to move through the slides. Each animation plays once.
+- Select **Replay slide** to repeat an animation, or **Run** to follow the currently displayed example.
+- Drag the canvas to pan. Scroll or pinch to zoom, and use **Reset view** to return to the overview.
+- Switch between white and black backgrounds using the theme button.
+- Open **Information** for technical notes, sources, a slide picker, and reduced motion.
 
-## Controls
+When the canvas is focused, arrow keys pan, **+ / −** zoom, and **Home** resets the view. Buttons remain accessible through the keyboard. Focus the tutorial container itself to use left/right arrows for slides.
 
-1. Choose a chapter, then use **Next** and **Back** to move one step at a time.
-2. Select **Play tour** for automatic playback, or **Replay step** to repeat an animation.
-3. In the diagram's frontend, select **Run example** to follow the program's execution.
+## About the guide
 
-With focus inside the tutorial, use the left/right arrow keys to navigate and Space to play or pause. Standard keyboard behavior is preserved for buttons and other controls.
-
-## About this guide
-
-- This is an independent, conceptual teaching visualization based on Source Academy’s public source code and documentation.
-- Animations simulate the architecture; the page does not run a real Python evaluator or download remote plugins.
-- Source links accompany the tutorial. Implementations and directory locations can change over time.
+- The thin outlines, monospace labels, and simple arrows take inspiration from Source Academy’s CSE machine visualization.
+- This is an independent, conceptual simulation. It does not execute Python or fetch remote evaluator/plugin bundles.
+- The examples are fixed and read-only. Source snapshots are linked inside the tour; actual implementations may change.
 
 For local setup, embedding, and contribution instructions, see [CONTRIBUTING.md](CONTRIBUTING.md).
