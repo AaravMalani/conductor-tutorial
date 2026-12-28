@@ -179,7 +179,7 @@ export const scenes: Slide[] = [
       'The host reads modules.json and derives bundles/<moduleName>.js. The loader response crosses a named channel; the runner then imports the bundle.',
     nodes: [...moduleLoaderNodes, 'modules'],
     focus: ['hostLoader', 'runnerLoader', 'modules'],
-    flows: [flows.moduleRequest, flows.catalog, flows.moduleResponse],
+    flows: [flows.moduleRequest, flows.catalog, flows.catalogResponse, flows.moduleResponse],
     example: 'rune',
   },
   {

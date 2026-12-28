@@ -21,7 +21,7 @@ export const connections = {
     'fetch',
     true,
   ),
-  bundle: link('bundle', port('frontend', 'right', 0.1), port('bundle', 'left'), 'fetch'),
+  bundle: link('bundle', port('frontend', 'top', 0.85), port('bundle', 'left'), 'fetch'),
   boot: link('boot', port('frontend', 'right', 0.22), port('runner', 'left', 0.22), 'register'),
   evaluatorBridge: link(
     'evaluator-bridge',
@@ -176,7 +176,7 @@ export const flows = {
     'load + register web plugin',
     connections.pluginCatalog,
     'reverse',
-    'web plugin bundle',
+    'web entry URL',
   ),
   pluginRegister: flow(
     'plugin-register',
@@ -207,6 +207,13 @@ export const flows = {
     connections.moduleCatalog,
     'forward',
     'rune',
+  ),
+  catalogResponse: flow(
+    'catalog-response',
+    'module catalog entry',
+    connections.moduleCatalog,
+    'reverse',
+    'bundle URL + tabs',
   ),
   moduleResponse: flow(
     'module-response',
