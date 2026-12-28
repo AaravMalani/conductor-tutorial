@@ -62,3 +62,13 @@ Accepted by the repository owner for this tutorial. Apply the [SWE playbook](htt
 - Generate a contact sheet of the rendered slide matrix for human review. Inspect it and relevant full-size screenshots before accepting new or changed baselines. Never update snapshots blindly to make CI pass.
 - CI must run geometric, behavioral, and visual checks and upload the screenshot report/contact sheet, with actual/expected/diff evidence on failures. A passing DOM/control test does not establish visual correctness.
 - Keep the minimal appearance and existing accessibility, pan/zoom, touch, replay, and current-example behavior. Use labeled, meaningful example values rather than unexplained placeholder drawings.
+
+## Accepted runtime refinements
+
+- Start on a static introduction. Animate only after the visitor advances to slide two; keep Replay disabled on the introduction.
+- Keep payload phases slow enough to read (seven seconds per phase). Cover startup entrance and return traffic with controlled intermediate screenshots.
+- Show Worker creation before its local runner bridge and evaluator. Conduit construction starts HELLO immediately; evaluator construction follows while compatibility negotiation is in progress. Application traffic waits for readiness. Do not imply remote object construction by the frontend or a separate READY wire message.
+- Output originates in the evaluator, passes through both bridges, and reaches the frontend output area.
+- The frontend host callback resolves, imports, and registers external web plugins. The visualizer does not load itself.
+- Use the concrete Data visualizer for the fixed pair(1, 2) example and draw its two fields. Use the concrete Rune tab for rune; show the frontend loading its separate tab bundle.
+- Label bundled frontend/evaluator components and external resources explicitly. Preserve one shared route for request/response traffic; a bundle download is directional.
