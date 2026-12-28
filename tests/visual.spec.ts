@@ -79,6 +79,10 @@ for (const frame of [
 test('the bundled font fits actual label and content bounds', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.diagram-viewport')).toBeAttached();
+  const families = await page
+    .locator('.conductor-tutorial, .slide-caption, .run-example')
+    .evaluateAll((elements) => elements.map((element) => getComputedStyle(element).fontFamily));
+  expect(families.every((family) => family.includes('IBM Plex Mono'))).toBe(true);
   const labels = Object.values(frames).flatMap((frame) => [
     { text: frame.label, bounds: labelBounds(frame), size: 14 },
     ...(frame.sub ? [{ text: frame.sub, bounds: contentBounds(frame), size: 12 }] : []),

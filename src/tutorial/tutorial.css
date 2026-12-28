@@ -10,10 +10,7 @@
   background: var(--background);
   color: var(--foreground);
   font:
-    14px/1.7 ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    Consolas,
+    14px/1.7 'IBM Plex Mono',
     monospace;
   padding: 22px 32px 24px;
   color-scheme: light;
