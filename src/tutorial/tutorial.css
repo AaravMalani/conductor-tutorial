@@ -1,824 +1,212 @@
 .conductor-tutorial {
-  --bg: #f6f7f9;
-  --surface: #fff;
-  --ink: #202a3a;
-  --muted: #707b8c;
-  --line: #e4e8ef;
-  --accent: #5261ce;
-  --accent-soft: #eef0ff;
-  --node: #f7f8fc;
-  --code: #f5f7fb;
-  --runner: #f8f9fd;
-  background: var(--bg);
-  color: var(--ink);
-  min-height: 100vh;
-  font-family: 'DM Sans', system-ui, sans-serif;
-  font-size: 14px;
-  line-height: 1.6;
+  --background: #fff;
+  --foreground: #222;
+  --muted: #666;
+  --line: #999;
+  --accent: #617d9f;
+  position: relative;
+  min-height: 100dvh;
+  background: var(--background);
+  color: var(--foreground);
+  font:
+    14px/1.7 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  padding: 22px 32px 24px;
   color-scheme: light;
 }
 .conductor-tutorial.dark {
-  --bg: #121722;
-  --surface: #1a2130;
-  --ink: #e2e8f4;
-  --muted: #a0aec2;
-  --line: #303b50;
-  --accent: #a6afff;
-  --accent-soft: #2c3455;
-  --node: #222b3e;
-  --code: #151d2d;
-  --runner: #1a2233;
+  --background: #000;
+  --foreground: #eee;
+  --muted: #a6a6a6;
+  --line: #777;
+  --accent: #8da9c9;
   color-scheme: dark;
 }
 .conductor-tutorial * {
   box-sizing: border-box;
 }
 .conductor-tutorial button,
-.conductor-tutorial select {
+.conductor-tutorial select,
+.conductor-tutorial input {
   font: inherit;
 }
-.conductor-tutorial button,
-.conductor-tutorial a,
-.conductor-tutorial select {
-  -webkit-tap-highlight-color: transparent;
-}
 .conductor-tutorial button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 4px 6px;
+  border: 0;
+  background: var(--background);
+  color: var(--foreground);
   cursor: pointer;
 }
-.conductor-tutorial button:disabled {
-  cursor: default;
-  opacity: 0.32;
-}
-.conductor-tutorial a {
-  color: inherit;
-  text-decoration: none;
-}
+.conductor-tutorial button:hover:not(:disabled),
 .conductor-tutorial a:hover {
-  text-decoration: underline;
+  color: var(--accent);
+}
+.conductor-tutorial button:disabled {
+  opacity: 0.3;
+  cursor: default;
 }
 .conductor-tutorial button:focus-visible,
 .conductor-tutorial a:focus-visible,
-.conductor-tutorial summary:focus-visible,
 .conductor-tutorial select:focus-visible,
-.conductor-tutorial section:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 4px;
+.conductor-tutorial input:focus-visible,
+.conductor-tutorial [tabindex]:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 3px;
 }
-.conductor-tutorial .site-header {
-  height: 88px;
-  border-bottom: 1px solid var(--line);
-  padding: 0 max(5.5vw, 24px);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--surface);
-}
-.conductor-tutorial .brand {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.9px;
-  line-height: 1.2;
-}
-.conductor-tutorial .brand-light {
-  font-weight: 450;
-}
-.conductor-tutorial .brand small {
-  display: block;
-  color: var(--muted);
-  font-size: 8px;
-  letter-spacing: 2.1px;
-  margin-top: 6px;
-  font-weight: 600;
-}
-.conductor-tutorial .brand-mark {
-  width: 37px;
-  height: 37px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #c8cfde;
-  border-radius: 10px;
-  color: var(--accent);
-  transform: rotate(-7deg);
-}
-.conductor-tutorial .brand-mark svg {
-  transform: rotate(7deg);
-}
-.conductor-tutorial .header-actions {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-}
-.conductor-tutorial .source-link {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted);
-  font-size: 12px;
-}
-.conductor-tutorial .divider {
-  height: 20px;
-  width: 1px;
-  background: var(--line);
-}
-.conductor-tutorial .icon-button {
-  border: 0;
-  background: transparent;
-  display: inline-grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  color: var(--muted);
-  border-radius: 6px;
-}
-.conductor-tutorial .icon-button:hover {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-.conductor-tutorial .page-shell {
-  max-width: 1440px;
-  margin: auto;
-  padding: 48px max(5.5vw, 24px) 0;
-}
-.conductor-tutorial .intro {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  margin-bottom: 38px;
-  gap: 20px;
-}
-.conductor-tutorial .eyebrow {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.8px;
-  color: var(--muted);
-  margin: 0 0 13px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.conductor-tutorial .eyebrow > span {
-  width: 6px;
-  height: 6px;
-  background: #7b88d3;
-  border-radius: 2px;
-}
-.conductor-tutorial h1 {
-  font-family: Manrope, system-ui, sans-serif;
-  letter-spacing: -2.3px;
-  font-size: 48px;
-  line-height: 1.15;
-  font-weight: 750;
-  margin: 0 0 17px;
-}
-.conductor-tutorial h1 span {
-  color: var(--accent);
-}
-.conductor-tutorial .intro-copy {
-  color: var(--muted);
-  line-height: 1.7;
-  font-size: 14px;
-  margin: 0;
-}
-.conductor-tutorial .intro-aside {
-  text-align: right;
-  padding-bottom: 3px;
-}
-.conductor-tutorial .tour-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--accent-soft);
-  border: 1px solid color-mix(in srgb, var(--accent) 16%, transparent);
-  color: var(--accent);
-  border-radius: 30px;
-  padding: 6px 12px;
-  font-size: 10px;
-  font-weight: 600;
-}
-.conductor-tutorial .intro-aside p {
-  font-size: 10px;
-  color: var(--muted);
-  margin: 12px 0 0;
-}
-.conductor-tutorial .intro-aside p span {
-  margin: 0 8px;
-  color: #adb5c2;
-}
-.conductor-tutorial .tour-layout {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 28px;
-  align-items: start;
-}
-.conductor-tutorial .chapter-nav {
-  padding-top: 6px;
-}
-.conductor-tutorial .nav-label {
-  font-size: 9px;
-  color: var(--muted);
-  letter-spacing: 1.8px;
-  font-weight: 700;
-  margin: 0 0 19px 12px;
-}
-.conductor-tutorial .chapter {
-  width: 100%;
-  border: 1px solid transparent;
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 15px 11px;
-  text-align: left;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--muted);
-  position: relative;
-  margin-bottom: 8px;
-}
-.conductor-tutorial .chapter.selected {
-  border-color: color-mix(in srgb, var(--accent) 18%, transparent);
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-.conductor-tutorial .chapter:hover {
-  background: var(--accent-soft);
-}
-.conductor-tutorial .chapter-number {
-  display: grid;
-  place-items: center;
-  width: 27px;
-  height: 27px;
-  flex-shrink: 0;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  font-size: 10px;
-  font-weight: 600;
-  background: var(--surface);
-}
-.conductor-tutorial .selected .chapter-number {
-  background: var(--accent);
-  color: var(--surface);
-  border-color: var(--accent);
-}
-.conductor-tutorial .chapter strong {
-  display: block;
-  font-size: 11px;
-  font-weight: 650;
-}
-.conductor-tutorial .chapter small {
-  display: block;
-  font-size: 10px;
-  opacity: 0.8;
-  margin-top: 2px;
-}
-.conductor-tutorial .chapter-dot {
-  background: var(--accent);
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  margin-left: auto;
-}
-.conductor-tutorial .sidebar-note {
-  margin: 40px 12px 22px;
-  padding-top: 22px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  display: flex;
-  gap: 9px;
-  align-items: start;
-}
-.conductor-tutorial .sidebar-note svg {
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-.conductor-tutorial .sidebar-note p {
-  margin: 0;
-  font-size: 10px;
-  line-height: 1.8;
-}
-.conductor-tutorial .sidebar-note span {
-  opacity: 0.75;
-}
-.conductor-tutorial .reading-link {
-  font-size: 10px;
-  color: var(--muted);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: 12px;
-}
-.conductor-tutorial .tour-panel {
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface);
-  box-shadow: 0 8px 30px #17294c05;
-  overflow: hidden;
-  min-width: 0;
-}
-.conductor-tutorial .panel-header {
+.conductor-tutorial .slide-navigation {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 14px 21px;
-  border-bottom: 1px solid var(--line);
-  font-size: 8px;
-  color: var(--muted);
-  letter-spacing: 1px;
-  font-weight: 650;
-  gap: 10px;
+  gap: 16px;
+  max-width: 1400px;
+  margin: 0 auto;
 }
-.conductor-tutorial .panel-header > span {
+.conductor-tutorial .slide-position,
+.conductor-tutorial .slide-tools {
   display: flex;
   align-items: center;
-  gap: 7px;
-}
-.conductor-tutorial .status-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #75a58d;
-}
-.conductor-tutorial .concept-label {
-  font-weight: 400;
-  letter-spacing: 0;
-  opacity: 0.8;
-  margin-left: 5px;
-}
-.conductor-tutorial .motion-toggle {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  background: transparent;
-  border: 0;
-  font-size: 9px;
-  color: var(--muted);
-  white-space: nowrap;
-  padding: 3px;
-}
-.conductor-tutorial .motion-off {
-  color: var(--accent);
-}
-.conductor-tutorial .architecture {
-  display: block;
-  width: 100%;
-  color: #7d899f;
-}
-.conductor-tutorial .diagram-scroll {
-  overflow-x: auto;
-}
-.conductor-tutorial .architecture text {
-  font-family: 'DM Sans', system-ui, sans-serif;
-  fill: var(--muted);
-}
-.conductor-tutorial .framework {
-  fill: var(--accent-soft);
-  fill-opacity: 0.35;
-  stroke: var(--line);
-  stroke-dasharray: 5 5;
-}
-.conductor-tutorial .framework-label {
-  font-size: 8px;
-  letter-spacing: 1.4px;
-}
-.conductor-tutorial .environment > rect {
-  fill: var(--surface);
-  stroke: var(--line);
-  stroke-width: 1.5;
-}
-.conductor-tutorial .environment > path {
-  stroke: var(--line);
-}
-.conductor-tutorial .environment > circle {
-  fill: var(--line);
-}
-.conductor-tutorial .environment.highlight > rect {
-  stroke: var(--accent);
-  stroke-opacity: 0.6;
-}
-.conductor-tutorial .environment-title {
-  font-size: 15px;
-  fill: var(--ink) !important;
-  font-weight: 650;
-}
-.conductor-tutorial .tag-label {
-  font-size: 8px;
-  letter-spacing: 1.2px;
-}
-.conductor-tutorial .code-bg {
-  fill: var(--code);
-}
-.conductor-tutorial .small-label {
-  font-size: 9px;
-  letter-spacing: 0.7px;
-}
-.conductor-tutorial .code-text {
-  font:
-    12px ui-monospace,
-    SFMono-Regular,
-    monospace !important;
-  fill: var(--ink) !important;
-}
-.conductor-tutorial .run-example {
-  border: 0;
-  border-radius: 5px;
-  background: var(--ink);
-  color: var(--surface);
-  font-size: 11px;
-  font-weight: 550;
-  padding: 6px 16px;
-  line-height: 1.5;
-}
-.conductor-tutorial .output-text {
-  font-size: 11px;
-  font-family: monospace !important;
-}
-.conductor-tutorial .diagram-node rect {
-  fill: var(--node);
-  stroke: var(--line);
-  stroke-width: 1.2;
-  transition:
-    fill 0.35s,
-    stroke 0.35s;
-}
-.conductor-tutorial .diagram-node circle {
-  fill: var(--surface);
-  stroke: var(--muted);
-  stroke-width: 1.3;
-}
-.conductor-tutorial .diagram-node.active rect {
-  fill: var(--accent-soft);
-  stroke: var(--accent);
-  stroke-width: 1.8;
-}
-.conductor-tutorial .node-title {
-  font-size: 11px;
-  fill: var(--ink) !important;
-  font-weight: 600;
-}
-.conductor-tutorial .node-sub {
-  font-size: 8px;
-}
-.conductor-tutorial .diagram-node.evaluator rect {
-  fill: #edf6f3;
-  stroke: #bbd5cc;
-}
-.conductor-tutorial.dark .diagram-node.evaluator rect {
-  fill: #223f3b;
-  stroke: #4a6b60;
-}
-.conductor-tutorial .diagram-node.evaluator.active rect {
-  stroke: #4c927a;
-  stroke-width: 2;
-}
-.conductor-tutorial .diagram-node.module rect {
-  fill: #fff5e8;
-  stroke: #d8bc92;
-}
-.conductor-tutorial.dark .diagram-node.module rect {
-  fill: #443521;
-  stroke: #a88a60;
-}
-.conductor-tutorial .diagram-node.module.active rect {
-  stroke: #be8b43;
-  stroke-width: 2;
-}
-.conductor-tutorial .diagram-node.resource rect {
-  fill: var(--surface);
-  stroke-dasharray: 4 3;
-}
-.conductor-tutorial .diagram-node.resource.active rect {
-  fill: var(--accent-soft);
-  stroke-dasharray: none;
-}
-.conductor-tutorial .unrevealed {
-  opacity: 0;
-}
-.conductor-tutorial .revealed {
-  animation: ct-appear 0.5s ease;
-}
-.conductor-tutorial .channel {
-  stroke: #b0bad1;
-  fill: none;
-  stroke-width: 1.3;
-}
-.conductor-tutorial .secondary {
-  stroke-dasharray: 3 4;
-  opacity: 0.65;
-}
-.conductor-tutorial .endpoint {
-  fill: var(--surface);
-  stroke: var(--accent);
-  stroke-width: 2;
-}
-.conductor-tutorial .channel-label-bg {
-  fill: var(--surface);
-}
-.conductor-tutorial .channel-label {
-  font-size: 9px;
-  fill: var(--accent) !important;
-  letter-spacing: 1px;
-}
-.conductor-tutorial .message {
-  color: var(--accent);
-}
-.conductor-tutorial .message-path {
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 2.2;
-  stroke-linejoin: round;
-  opacity: 0.75;
-  stroke-dasharray: 1400;
-  animation: ct-draw 1s ease both;
-}
-.conductor-tutorial .fetch-path {
-  stroke-dasharray: 5 5;
-  animation: ct-appear 0.5s ease;
-}
-.conductor-tutorial .packet {
-  fill: var(--accent);
-  stroke: var(--surface);
-  stroke-width: 2;
-}
-.conductor-tutorial .local-link {
-  fill: none;
-  stroke: #c49b65;
-  stroke-width: 2;
-}
-.conductor-tutorial .diagram-legend {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 20px;
-  color: var(--muted);
-  font-size: 8px;
-  padding: 0 15px 17px;
-}
-.conductor-tutorial .diagram-legend > span {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.conductor-tutorial .legend-line {
-  width: 17px;
-  height: 0;
-  border-top: 1px solid var(--accent);
-}
-.conductor-tutorial .legend-line.dashed {
-  border-top-style: dashed;
-}
-.conductor-tutorial .legend-node {
-  height: 8px;
-  width: 9px;
-  border: 1px solid var(--accent);
-  border-radius: 2px;
-  background: var(--accent-soft);
-}
-.conductor-tutorial .legend-node.module {
-  border-color: #b89460;
-  background: #fff5e8;
-}
-.conductor-tutorial .narration {
-  padding: 25px 26px;
-  display: grid;
-  grid-template-columns: 57px 1fr;
-  gap: 17px;
-  border-top: 1px solid var(--line);
-  min-height: 200px;
-  background: color-mix(in srgb, var(--bg) 45%, var(--surface));
-}
-.conductor-tutorial .step-count {
-  font-family: Manrope, sans-serif;
-  font-size: 25px;
-  font-weight: 650;
-  color: var(--accent);
-  letter-spacing: -1px;
-  line-height: 1.2;
-  padding-top: 17px;
-}
-.conductor-tutorial .step-count span {
-  font-family: 'DM Sans', sans-serif;
-  font-size: 10px;
-  font-weight: 400;
-  color: var(--muted);
-  letter-spacing: 0;
-}
-.conductor-tutorial .chapter-eyebrow {
-  font-size: 8px;
-  margin: 0 0 7px;
-  letter-spacing: 1.5px;
-  color: var(--accent);
-  text-transform: uppercase;
-}
-.conductor-tutorial h2 {
-  margin: 0 0 8px;
-  font-family: Manrope, sans-serif;
-  font-size: 21px;
-  letter-spacing: -0.6px;
-  line-height: 1.35;
-  font-weight: 700;
-}
-.conductor-tutorial .narration p:not(.eyebrow) {
-  margin: 0;
-  max-width: 620px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.8;
-}
-.conductor-tutorial .packet-caption {
-  display: inline-block;
-  margin-top: 10px;
-  font-family: ui-monospace, monospace;
-  color: var(--muted);
-  font-size: 10px;
-}
-.conductor-tutorial .packet-caption span {
-  color: var(--accent);
-  margin-right: 5px;
-}
-.conductor-tutorial .transport {
-  padding: 14px 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-top: 1px solid var(--line);
   gap: 12px;
 }
-.conductor-tutorial .playback-group,
-.conductor-tutorial .navigation-group {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-.conductor-tutorial .play-button {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  font-size: 10px;
-  font-weight: 600;
-  background: transparent;
-  color: var(--ink);
-  border: 0;
-  padding: 7px 2px;
-  min-width: 85px;
-}
-.conductor-tutorial .speed-control select {
-  background: transparent;
+.conductor-tutorial .slide-number {
+  font-size: 12px;
   color: var(--muted);
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  font-size: 10px;
-  padding: 4px;
-  cursor: pointer;
+  min-width: 65px;
+  text-align: center;
 }
-.conductor-tutorial .step-dots {
-  display: flex;
-  gap: 4px;
+.conductor-tutorial main {
+  max-width: 1400px;
+  margin: 12px auto 0;
 }
-.conductor-tutorial .step-dots button {
-  height: 18px;
-  width: 6px;
-  border: 0;
-  padding: 0;
-  background: transparent;
+.conductor-tutorial .diagram-shell {
   position: relative;
 }
-.conductor-tutorial .step-dots button::after {
-  content: '';
-  height: 4px;
-  width: 4px;
-  border-radius: 50%;
-  background: var(--line);
+.conductor-tutorial .diagram-viewport {
+  position: relative;
+  width: 100%;
+  height: clamp(400px, calc(100dvh - 215px), 780px);
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+.conductor-tutorial .diagram-viewport:active {
+  cursor: grabbing;
+}
+.conductor-tutorial .diagram-overlay {
   position: absolute;
-  left: 1px;
-  top: 7px;
+  inset: 0 auto auto 0;
+  width: 1100px;
+  height: 590px;
+  transform-origin: top left;
+  pointer-events: none;
 }
-.conductor-tutorial .step-dots .visited::after {
-  background: var(--accent);
-  opacity: 0.45;
-}
-.conductor-tutorial .step-dots button[aria-current]::after {
-  height: 6px;
-  width: 6px;
-  left: 0;
-  top: 6px;
-  opacity: 1;
-}
-.conductor-tutorial .back-button {
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: transparent;
-  color: var(--muted);
-  width: 31px;
-  height: 31px;
-  display: grid;
-  place-items: center;
-}
-.conductor-tutorial .next-button {
-  border: 1px solid var(--accent);
-  border-radius: 6px;
-  background: var(--accent);
-  color: var(--surface);
-  height: 32px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 0 12px;
-  font-size: 10px;
-  font-weight: 600;
-}
-.conductor-tutorial.dark .next-button,
-.conductor-tutorial.dark .selected .chapter-number {
-  color: #171c2a;
-}
-.conductor-tutorial .below-tour {
-  margin-left: 248px;
-}
-.conductor-tutorial .keyboard-hint {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  justify-content: center;
-  font-size: 9px;
-  color: var(--muted);
-  margin: 16px 0 25px;
-}
-.conductor-tutorial kbd {
-  font: 9px inherit;
+.conductor-tutorial .run-example {
+  position: absolute;
+  left: 85px;
+  top: 310px;
+  min-width: 66px;
+  min-height: 30px;
+  padding: 1px 12px;
   border: 1px solid var(--line);
   border-radius: 3px;
-  background: var(--surface);
-  min-width: 17px;
-  text-align: center;
-  padding: 0 4px;
+  pointer-events: auto;
+  font-size: 14px;
 }
-.conductor-tutorial .keyboard-hint > span {
-  opacity: 0.65;
-  margin: 0 3px;
-}
-.conductor-tutorial details summary {
-  cursor: pointer;
-  list-style: none;
+.conductor-tutorial .viewport-controls {
+  position: absolute;
+  bottom: 0;
+  right: 0;
   display: flex;
-  align-items: center;
-  gap: 8px;
+  gap: 5px;
 }
-.conductor-tutorial details summary::-webkit-details-marker {
-  display: none;
-}
-.conductor-tutorial .technical-notes {
-  border-top: 1px solid var(--line);
-  padding: 17px 0;
+.conductor-tutorial .viewport-controls button {
   color: var(--muted);
-  font-size: 11px;
 }
-.conductor-tutorial .technical-notes summary {
+.conductor-tutorial .slide-caption {
+  max-width: 850px;
+  margin: 24px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.9;
+}
+.conductor-tutorial .info-panel {
+  position: absolute;
+  right: 32px;
+  top: 68px;
+  z-index: 5;
+  width: min(460px, calc(100% - 32px));
+  max-height: calc(100dvh - 95px);
+  overflow: auto;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--background);
+  font-size: 12px;
+}
+.conductor-tutorial .info-heading {
+  display: flex;
   justify-content: space-between;
+  align-items: start;
+  gap: 12px;
+}
+.conductor-tutorial .info-heading h2 {
+  margin: 0;
+  font-size: 14px;
   font-weight: 500;
 }
-.conductor-tutorial .technical-notes[open] summary svg {
-  transform: rotate(180deg);
+.conductor-tutorial .info-heading button {
+  margin-top: -5px;
 }
-.conductor-tutorial .technical-notes p {
-  line-height: 1.8;
+.conductor-tutorial .info-panel h3 {
+  margin: 20px 0 8px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.conductor-tutorial .info-panel p {
+  color: var(--muted);
   overflow-wrap: anywhere;
 }
-.conductor-tutorial .page-footer {
+.conductor-tutorial .info-panel a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+.conductor-tutorial .info-panel ul {
+  padding-left: 16px;
+}
+.conductor-tutorial .info-panel li {
+  margin: 6px 0;
+}
+.conductor-tutorial .slide-picker {
+  display: grid;
+  gap: 8px;
+}
+.conductor-tutorial .slide-picker select {
+  max-width: 100%;
+  padding: 6px;
+  border: 1px solid var(--line);
+  background: var(--background);
+  color: var(--foreground);
+  border-radius: 0;
+}
+.conductor-tutorial .motion-setting {
   display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 24px;
-  border-top: 1px solid var(--line);
-  padding: 24px 0 30px;
-  margin-top: 28px;
-  font-size: 10px;
-  color: var(--muted);
+  gap: 8px;
+  align-items: center;
+  margin-top: 18px;
 }
-.conductor-tutorial .page-footer p {
-  margin: 0;
+.conductor-tutorial .motion-setting input {
+  accent-color: var(--accent);
 }
-.conductor-tutorial .page-footer p span {
-  opacity: 0.65;
-}
-.conductor-tutorial .footer-mark {
-  font:
-    10px ui-monospace,
-    monospace;
-  color: var(--accent);
-  white-space: nowrap;
-}
-.conductor-tutorial .source-notes {
-  max-width: 350px;
-}
-.conductor-tutorial .source-notes ul {
-  padding-left: 15px;
-}
-.conductor-tutorial .source-notes li {
-  margin: 7px 0;
-}
-.conductor-tutorial .source-notes a {
-  color: var(--accent);
+.conductor-tutorial .info-disclaimer {
+  font-size: 11px;
 }
 .conductor-tutorial .sr-only {
   position: absolute;
@@ -827,221 +215,37 @@
   padding: 0;
   margin: -1px;
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
-.conductor-tutorial .skip-link {
-  position: absolute;
-  left: 16px;
-  top: -100px;
-  z-index: 10;
-  background: var(--surface);
-  padding: 10px;
-}
-.conductor-tutorial .skip-link:focus {
-  top: 10px;
-}
-@keyframes ct-appear {
-  from {
-    opacity: 0;
+@media (max-width: 600px) {
+  .conductor-tutorial {
+    padding: 16px 12px 24px;
   }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes ct-draw {
-  from {
-    stroke-dashoffset: 1400;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-.conductor-tutorial.reduce-motion * {
-  animation: none !important;
-  transition: none !important;
-}
-.conductor-tutorial.reduce-motion .packet {
-  display: none;
-}
-@media (min-width: 1500px) {
-  .conductor-tutorial .page-shell {
-    padding-left: 50px;
-    padding-right: 50px;
-  }
-}
-@media (max-width: 1100px) {
-  .conductor-tutorial .tour-layout {
-    grid-template-columns: 185px minmax(0, 1fr);
-    gap: 18px;
-  }
-  .conductor-tutorial .below-tour {
-    margin-left: 203px;
-  }
-  .conductor-tutorial .chapter {
-    padding: 13px 8px;
-    gap: 8px;
-  }
-  .conductor-tutorial .chapter strong {
-    font-size: 10px;
-  }
-  .conductor-tutorial .step-dots {
-    display: none;
-  }
-  .conductor-tutorial .sidebar-note {
-    margin-left: 8px;
-    margin-right: 0;
-  }
-  .conductor-tutorial .reading-link {
-    font-size: 9px;
-    margin-left: 8px;
-  }
-}
-@media (max-width: 760px) {
-  .conductor-tutorial .site-header {
-    height: 72px;
-    padding: 0 20px;
-  }
-  .conductor-tutorial .page-shell {
-    padding: 30px 18px 0;
-  }
-  .conductor-tutorial .intro {
-    display: block;
-    margin-bottom: 24px;
-  }
-  .conductor-tutorial h1 {
-    font-size: 39px;
-  }
-  .conductor-tutorial .intro-copy {
-    font-size: 12px;
-  }
-  .conductor-tutorial .intro-aside {
-    text-align: left;
-    margin-top: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .conductor-tutorial .intro-aside p {
-    margin: 0;
-    font-size: 8px;
-  }
-  .conductor-tutorial .intro-aside p span {
-    margin: 0 3px;
-  }
-  .conductor-tutorial .tour-badge {
-    font-size: 8px;
-    padding: 5px 8px;
-  }
-  .conductor-tutorial .tour-layout {
-    display: block;
-  }
-  .conductor-tutorial .chapter-nav {
-    display: flex;
+  .conductor-tutorial .slide-position,
+  .conductor-tutorial .slide-tools {
     gap: 5px;
-    margin-bottom: 15px;
   }
-  .conductor-tutorial .nav-label,
-  .conductor-tutorial .sidebar-note,
-  .conductor-tutorial .reading-link {
-    display: none;
+  .conductor-tutorial .slide-position button {
+    font-size: 12px;
+    gap: 4px;
   }
-  .conductor-tutorial .chapter {
-    padding: 9px 5px;
-    display: block;
-    text-align: center;
-    flex: 1;
-    margin: 0;
-  }
-  .conductor-tutorial .chapter-number {
-    margin: auto auto 5px;
-    width: 22px;
-    height: 22px;
-    font-size: 9px;
-  }
-  .conductor-tutorial .chapter strong {
-    font-size: 9px;
-    line-height: 1.4;
-  }
-  .conductor-tutorial .chapter small,
-  .conductor-tutorial .chapter-dot {
-    display: none;
-  }
-  .conductor-tutorial .below-tour {
-    margin-left: 0;
-  }
-  .conductor-tutorial .architecture {
-    min-width: 660px;
-  }
-  .conductor-tutorial .panel-header {
-    padding: 12px;
-    font-size: 7px;
-  }
-  .conductor-tutorial .concept-label {
-    display: none;
-  }
-  .conductor-tutorial .diagram-legend {
-    gap: 10px;
-    padding-top: 8px;
-    font-size: 7px;
-  }
-  .conductor-tutorial .narration {
-    padding: 20px 16px;
-    grid-template-columns: 40px 1fr;
-    gap: 12px;
-    min-height: 225px;
-  }
-  .conductor-tutorial .step-count {
-    font-size: 21px;
-  }
-  .conductor-tutorial h2 {
-    font-size: 19px;
-  }
-  .conductor-tutorial .narration p:not(.eyebrow) {
+  .conductor-tutorial .slide-number {
+    min-width: 52px;
     font-size: 11px;
   }
-  .conductor-tutorial .transport {
-    padding: 12px;
-    gap: 6px;
+  .conductor-tutorial .diagram-viewport {
+    height: calc(100dvh - 235px);
+    min-height: 360px;
   }
-  .conductor-tutorial .playback-group {
-    gap: 3px;
+  .conductor-tutorial .slide-caption {
+    font-size: 12px;
+    margin-top: 18px;
   }
-  .conductor-tutorial .page-footer {
-    flex-wrap: wrap;
-    gap: 18px;
-    font-size: 9px;
-  }
-  .conductor-tutorial .footer-mark {
-    display: none;
-  }
-  .conductor-tutorial .keyboard-hint {
-    font-size: 8px;
-    gap: 4px;
-    flex-wrap: wrap;
-  }
-  .conductor-tutorial .source-link {
-    font-size: 10px;
-  }
-  .conductor-tutorial .header-actions {
-    gap: 12px;
-  }
-}
-
-.conductor-tutorial .step-count {
-  white-space: nowrap;
-}
-
-.conductor-tutorial .mobile-diagram-hint {
-  display: none;
-}
-@media (max-width: 760px) {
-  .conductor-tutorial .mobile-diagram-hint {
-    display: block;
-    color: var(--muted);
-    font-size: 9px;
-    margin: 10px 12px 0;
+  .conductor-tutorial .info-panel {
+    right: 12px;
+    top: 60px;
+    padding: 16px;
   }
 }

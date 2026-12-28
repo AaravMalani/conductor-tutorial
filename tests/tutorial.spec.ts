@@ -1,79 +1,169 @@
 import { test, expect } from '@playwright/test';
 
-test('all scenes can be visited and replayed without losing deterministic content', async ({
+test('the first slide requests the directory, receives metadata, and stops after one animation', async ({
   page,
 }) => {
+  await page.goto('/');
+  const canvas = page.getByRole('region', { name: /^Architecture canvas/ });
+  await expect(canvas).toHaveAttribute('data-phase', 'language-request');
+  await expect(canvas.locator('canvas').first()).toBeVisible();
+  await expect(page.locator('.slide-number')).toHaveText('1 / 18');
+  await expect(canvas).toHaveAttribute('data-phase', 'language-response', { timeout: 5000 });
+  await expect(canvas).toHaveAttribute('data-animation-state', 'complete', { timeout: 5000 });
+  await page.waitForTimeout(1600);
+  await expect(canvas).toHaveAttribute('data-phase', 'language-response');
+  await expect(page.locator('.slide-number')).toHaveText('1 / 18');
+  await page.getByRole('button', { name: 'Replay slide' }).click();
+  await expect(canvas).toHaveAttribute('data-phase', 'language-request');
+  await expect(canvas).toHaveAttribute('data-animation-state', 'running');
+});
+
+test('all slides navigate without errors and keep controls at the top', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Inside Conductor.');
-  await expect(page.getByRole('button', { name: 'Previous step' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Previous slide' })).toBeDisabled();
   for (let index = 1; index <= 18; index++) {
-    await expect(page.locator('.step-count')).toHaveText(`${String(index).padStart(2, '0')} / 18`);
-    const title = await page.getByRole('heading', { level: 2 }).textContent();
-    await page.getByRole('button', { name: 'Replay step' }).click();
-    await expect(page.getByRole('heading', { level: 2 })).toHaveText(title!);
-    if (index < 18) await page.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(page.locator('.slide-number')).toHaveText(`${index} / 18`);
+    await expect(page.getByRole('region', { name: /^Architecture canvas/ })).toHaveAttribute(
+      'data-animation-state',
+      'complete',
+    );
+    if (index < 18) await page.getByRole('button', { name: 'Next slide' }).click();
   }
-  await page.getByRole('button', { name: 'Previous step' }).click();
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText('A module can open a display.');
+  await expect(page.getByRole('button', { name: 'Next slide' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Previous slide' }).click();
+  await expect(page.locator('.slide-number')).toHaveText('17 / 18');
+  const nav = await page.getByRole('navigation', { name: 'Slide navigation' }).boundingBox();
+  const canvas = await page.locator('.diagram-viewport').boundingBox();
+  expect(nav!.y + nav!.height).toBeLessThan(canvas!.y);
+  await expect(page.getByRole('button', { name: /Play tour|Pause tour/ })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
-test('keyboard navigation, chapter jump, themes, and fixed example work', async ({ page }) => {
+test('Run preserves each current example and never changes slides', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await page.locator('#tour-content').focus();
+  const examples = [
+    { id: 'entry', code: 'print(1 + 2)', output: '3', phase: 'output' },
+    { id: 'plugin-channel', code: 'draw_data(pair(1, 2))', output: '1 → 2', phase: 'visual' },
+    {
+      id: 'module-import',
+      code: 'from rune import heart, show\nshow(heart)',
+      output: '♡',
+      phase: 'load-tab',
+    },
+  ];
+  for (const example of examples) {
+    await page.getByRole('button', { name: 'Information', exact: true }).click();
+    await page.getByLabel('Go to slide').selectOption(example.id);
+    await page.getByRole('button', { name: 'Close information' }).click();
+    const before = await page.locator('.slide-number').textContent();
+    await expect(page.locator('pre')).toHaveText(example.code);
+    await page.getByRole('button', { name: 'Run current example' }).click();
+    await expect(page.locator('pre')).toHaveText(example.code);
+    await expect(page.locator('.slide-number')).toHaveText(before!);
+    await expect(page.getByRole('region', { name: /^Architecture canvas/ })).toHaveAttribute(
+      'data-phase',
+      example.phase,
+    );
+    await expect(page.getByText(`Output: ${example.output}`, { exact: true })).toBeAttached();
+  }
+});
+
+test('canvas keys pan rather than changing slides; zoom and reset restore the viewport', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const canvas = page.getByRole('region', { name: /^Architecture canvas/ });
+  const originalX = await canvas.getAttribute('data-pan-x');
+  const originalScale = await canvas.getAttribute('data-scale');
+  await canvas.focus();
   await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Find the right evaluator.');
-  await page.keyboard.press('ArrowLeft');
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText('It starts with a frontend.');
-  await page.getByRole('button', { name: /Load a module/ }).click();
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText('An import asks for a module.');
-  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
-  await expect(page.locator('.conductor-tutorial')).toHaveClass(/dark/);
-  await page.getByRole('button', { name: 'Switch to light theme' }).click();
-  await expect(page.locator('.conductor-tutorial')).not.toHaveClass(/dark/);
-  await page.getByRole('button', { name: 'Run example' }).click();
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Run starts with a filename.');
-  await expect(page.getByRole('button', { name: 'Pause tour' })).toBeVisible();
-  await page.getByRole('button', { name: 'Pause tour' }).click();
-  await expect(page.locator('textarea,input,[contenteditable="true"]')).toHaveCount(0);
+  await expect(canvas).not.toHaveAttribute('data-pan-x', originalX!);
+  await expect(page.locator('.slide-number')).toHaveText('1 / 18');
+  await page.keyboard.press('+');
+  await expect(canvas).not.toHaveAttribute('data-scale', originalScale!);
+  await page.keyboard.press('Home');
+  await expect(canvas).toHaveAttribute('data-pan-x', originalX!);
+  await expect(canvas).toHaveAttribute('data-scale', originalScale!);
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(canvas).not.toHaveAttribute('data-scale', originalScale!);
+  await page.getByRole('button', { name: 'Reset view' }).click();
+  await expect(canvas).toHaveAttribute('data-scale', originalScale!);
+  const box = (await canvas.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, -100);
+  await expect(canvas).not.toHaveAttribute('data-scale', originalScale!);
 });
 
-test('playback advances at the selected speed, pauses, and stops at the end', async ({ page }) => {
-  await page.clock.install();
-  await page.goto('/');
-  await page.getByLabel('Playback speed').selectOption('2');
-  await page.getByRole('button', { name: 'Play tour' }).click();
-  await page.clock.fastForward(3501);
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Find the right evaluator.');
-  await page.getByRole('button', { name: 'Pause tour' }).click();
-  await page.clock.fastForward(20000);
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Find the right evaluator.');
-  await page.getByRole('button', { name: /Step 17:/ }).click();
-  await page.getByRole('button', { name: 'Play tour' }).click();
-  await page.clock.fastForward(3501);
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText(
-    'One interface. Independent pieces.',
-  );
-  await page.clock.fastForward(3501);
-  await expect(page.getByRole('button', { name: 'Play tour' })).toBeVisible();
-});
-
-test('reduced motion and narrow screens retain readable controls without page overflow', async ({
+test('themes are pure black or white and reduced motion skips to the final state', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await expect(page.getByRole('button', { name: 'Reduced motion' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
+  await expect(page.locator('.conductor-tutorial')).toHaveCSS(
+    'background-color',
+    'rgb(255, 255, 255)',
   );
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
-    true,
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await expect(page.locator('.conductor-tutorial')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+  await page.getByRole('button', { name: 'Information', exact: true }).click();
+  await expect(page.getByLabel('Reduced motion')).toBeChecked();
+  await page.getByRole('button', { name: 'Close information' }).click();
+  await page.getByRole('button', { name: 'Replay slide' }).click();
+  await expect(page.locator('.diagram-viewport')).toHaveAttribute(
+    'data-animation-state',
+    'complete',
   );
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Find the right evaluator.');
-  await expect(page.locator('.architecture .packet')).toHaveCSS('display', 'none');
+  await page.getByRole('button', { name: 'Information', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Information', exact: true })).toBeFocused();
+});
+
+test.describe('touch canvas', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test('mobile controls fit and pinch gestures zoom without changing slides', async ({ page }) => {
+    await page.goto('/');
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+    const canvas = page.locator('.diagram-viewport');
+    const originalScale = Number(await canvas.getAttribute('data-scale'));
+    const box = (await canvas.boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    const session = await page.context().newCDPSession(page);
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [
+        { x: x - 25, y, id: 0 },
+        { x: x + 25, y, id: 1 },
+      ],
+    });
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [
+        { x: x - 30, y, id: 0 },
+        { x: x + 30, y, id: 1 },
+      ],
+    });
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [
+        { x: x - 60, y, id: 0 },
+        { x: x + 60, y, id: 1 },
+      ],
+    });
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect
+      .poll(async () => Number(await canvas.getAttribute('data-scale')))
+      .toBeGreaterThan(originalScale);
+    await expect(page.locator('.slide-number')).toHaveText('1 / 18');
+    await page.getByRole('button', { name: 'Reset view' }).click();
+    await expect
+      .poll(async () => Number(await canvas.getAttribute('data-scale')))
+      .toBe(originalScale);
+  });
 });

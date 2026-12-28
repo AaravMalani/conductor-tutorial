@@ -1,240 +1,224 @@
-export type Scene = {
-  chapter: number;
-  title: string;
-  caption: string;
-  detail: string;
-  focus: string[];
-  route?: string;
-  packet?: string;
-  code?: string;
-  output?: boolean;
-  visual?: boolean;
-};
-export const chapters = [
-  { title: 'Connect the pieces', subtitle: 'Frontend → evaluator', start: 0 },
-  { title: 'Follow a program', subtitle: 'Code → output', start: 5 },
-  { title: 'Extend with plugins', subtitle: 'Channels → visualization', start: 9 },
-  { title: 'Load a module', subtitle: 'Import → functions', start: 13 },
-];
-export const scenes: Scene[] = [
+import type { Slide } from './model';
+import { flows } from './geometry';
+import { coreNodes, pluginNodes, moduleNodes, moduleLoaderNodes } from './examples';
+export const scenes: Slide[] = [
   {
-    chapter: 0,
-    title: 'It starts with a frontend.',
+    id: 'language-request',
+    title: 'Request the language directory',
     caption:
-      'A place to write code, run it, and see what happens. In Conductor, this environment is called the host.',
+      'The frontend requests the language directory over the internet. The directory returns metadata, including the Python evaluator’s URL.',
     detail:
-      'The host owns the user interface and creates runners. We keep this frontend intentionally small: a fixed Python program and a Run button.',
-    focus: ['frontend'],
+      'The directory is a catalog, not the evaluator itself. A language can offer multiple evaluators with different execution strategies. Here we choose Python §2 with Py2JS.',
+    nodes: ['frontend', 'languages'],
+    focus: ['languages'],
+    flows: [flows.languageRequest, flows.languageResponse],
+    example: 'arithmetic',
   },
   {
-    chapter: 0,
-    title: 'Find the right evaluator.',
+    id: 'evaluator-url',
+    title: 'Select an evaluator',
     caption:
-      'The language catalog describes Python and the evaluators that can execute it. The frontend reads an entry-point URL.',
+      'Python’s directory entry points to an evaluator hosted by py-slang, independently of the frontend.',
     detail:
-      'Directories contain metadata, not evaluator code. Languages can offer multiple evaluators: compilers, interpreters, or virtual machines.',
-    focus: ['frontend', 'languages'],
-    route: 'language',
-    packet: 'Python §2 · Py2JS',
+      'Example URL: https://source-academy.github.io/py-slang/Py2JsEvaluator2.js. This tutorial illustrates that relationship without downloading or executing the bundle.',
+    nodes: ['frontend', 'languages', 'bundle'],
+    focus: ['bundle'],
+    flows: [flows.evaluatorRequest, flows.evaluatorResponse],
+    example: 'arithmetic',
   },
   {
-    chapter: 0,
-    title: 'Load code from another source.',
+    id: 'runner',
+    title: 'Start a runner',
     caption:
-      'The frontend fetches the Python evaluator bundle from py-slang. It can be hosted independently of the frontend.',
+      'The frontend creates a browser Worker. Startup code constructs its Conduit and registers the runner bridge, which creates the Python evaluator.',
     detail:
-      'Example entry point: https://source-academy.github.io/py-slang/Py2JsEvaluator2.js. The frontend fetches the bundle and creates a blob URL for its Worker.',
-    focus: ['frontend', 'bundles'],
-    route: 'bundle',
-    packet: 'Evaluator bundle',
+      'The runner is an execution environment; the evaluator processes the program. Conductor’s initialise(Evaluator) helper connects the runner side.',
+    nodes: [...coreNodes, 'bundle'],
+    focus: ['runner', 'evaluator'],
+    flows: [flows.boot],
+    example: 'arithmetic',
   },
   {
-    chapter: 0,
-    title: 'Give the evaluator a runner.',
+    id: 'connection',
+    title: 'Connect the two environments',
     caption:
-      'A browser Worker becomes the runner. Its startup code creates a Conduit and registers the core runner plugin, which constructs the evaluator.',
+      'A Conduit on each side checks protocol compatibility. Plugins communicate through named, bidirectional channels.',
     detail:
-      'Runner means execution environment; evaluator means the program that processes user code. Conductor’s initialise(Evaluator) helper wires up the runner side.',
-    focus: ['runner', 'evaluator', 'runnerBridge'],
-    route: 'boot',
-    packet: 'initialise(Evaluator)',
+      'The frontend awaits conduit.ready. Connection readiness does not imply that optional plugins or evaluations have finished. Conduits manage the link; Conductor is the framework.',
+    nodes: coreNodes,
+    focus: ['hostBridge', 'runnerBridge'],
+    flows: [flows.hello, flows.ready],
+    example: 'arithmetic',
   },
   {
-    chapter: 0,
-    title: 'Agree on a connection.',
+    id: 'entry',
+    title: 'Start with a filename',
     caption:
-      'A Conduit on each side establishes protocol compatibility. Plugins attach to named, bidirectional channels.',
+      'Run starts evaluation with an entry-point filename. The initial message names /main.py, rather than carrying all its source code.',
     detail:
-      'The frontend awaits conduit.ready. This confirms framework compatibility, not that all optional plugins are loaded. Channels use MessagePorts; the lines here are a conceptual map.',
-    focus: ['hostBridge', 'runnerBridge', 'channels'],
-    route: 'handshake',
-    packet: 'HELLO ↔ READY',
+      'The frontend calls hostPlugin.startEvaluator(entrypointFilePath). RunnerPlugin forwards ENTRY to the evaluator.',
+    nodes: coreNodes,
+    focus: ['hostBridge', 'runnerBridge'],
+    flows: [flows.entry],
+    example: 'arithmetic',
   },
   {
-    chapter: 1,
-    title: 'Run starts with a filename.',
+    id: 'file',
+    title: 'Ask the host for the code',
     caption:
-      'Press Run. The host sends an entry-point filename to the runner, rather than pushing the entire program in this first message.',
+      'The evaluator asks for /main.py. The frontend owns the files and replies with the fixed Python program.',
     detail:
-      'The frontend calls hostPlugin.startEvaluator(entrypointFilePath). The core runner plugin forwards the ENTRY message to the evaluator.',
-    focus: ['frontend', 'hostBridge', 'runnerBridge'],
-    route: 'command',
-    packet: 'ENTRY · /main.py',
+      'BasicEvaluator.startEvaluator calls requestFile(entryPoint). Later REPL entries can arrive as chunks; this slide follows the initial file.',
+    nodes: coreNodes,
+    focus: ['frontend', 'evaluator'],
+    flows: [flows.fileRequest, flows.fileResponse],
+    example: 'arithmetic',
   },
   {
-    chapter: 1,
-    title: 'The runner asks for the code.',
-    caption:
-      'The evaluator requests /main.py from the host. The frontend owns the files, so it answers with the program text.',
+    id: 'evaluate',
+    title: 'Execute the Python program',
+    caption: 'Py2JS parses Python, compiles it to JavaScript, and executes it inside the runner.',
     detail:
-      'BasicEvaluator.startEvaluator calls requestFile(entryPoint). Subsequent interactive REPL input can instead arrive as chunks. This tour follows the initial file.',
-    focus: ['frontend', 'runnerBridge', 'evaluator'],
-    route: 'file',
-    packet: 'requestFile("/main.py")',
-  },
-  {
-    chapter: 1,
-    title: 'Python becomes execution.',
-    caption:
-      'The evaluator receives print(1 + 2). Py2JS compiles the Python program to JavaScript and runs it inside the worker.',
-    detail:
-      'Conductor does not prescribe how a language executes. Other py-slang evaluators use the CSE machine, bytecode, WebAssembly, or CPython via Pyodide.',
+      'Conductor does not prescribe interpreter internals. Other py-slang evaluators use a CSE machine, bytecode, WebAssembly, or CPython through Pyodide.',
+    nodes: coreNodes,
     focus: ['evaluator'],
-    route: 'evaluate',
-    packet: 'parse → compile → run',
+    flows: [flows.evaluate],
+    example: 'arithmetic',
   },
   {
-    chapter: 1,
-    title: 'Output finds its way home.',
+    id: 'output',
+    title: 'Return output',
     caption:
-      'print sends the text “3” back to the frontend. Output, errors, and evaluation results are distinct message kinds.',
+      'print(1 + 2) sends the text “3” to the frontend. Output, errors, and evaluation results are different message kinds.',
     detail:
-      'Py2JS forwards output through sendOutput. This example uses print explicitly: a bare expression is not a visible final value in the Py2JS engine. Current Conductor carries tagged output on __stdio.',
-    focus: ['evaluator', 'runnerBridge', 'hostBridge', 'frontend'],
-    route: 'output',
-    packet: 'output · "3"',
-    output: true,
+      'Py2JS forwards print through sendOutput. A bare expression is not a visible final result in this evaluator. Current Conductor uses tagged __stdio messages.',
+    nodes: coreNodes,
+    focus: ['frontend', 'runnerBridge'],
+    flows: [flows.output],
+    example: 'arithmetic',
+    showResult: true,
   },
   {
-    chapter: 2,
-    title: 'Plugins add capabilities.',
+    id: 'register-plugin',
+    title: 'Add a runner plugin',
     caption:
-      'The evaluator can register a runner-side plugin and request a matching host plugin. Python §2’s data visualizer is one example.',
+      'An evaluator can register an extension and request its host counterpart. Plugins also implement the core bridges and module loaders.',
     detail:
-      'Plugins are also how core bridges and module loaders are implemented. Not every plugin has a visual interface, and not every plugin requires a pair.',
-    focus: ['runnerPlugin', 'runnerBridge'],
-    route: 'register',
-    packet: 'registerPlugin',
+      'Python §2’s Py2JS evaluator registers a data-visualizer runner plugin. Not all plugins have a UI or require a pair.',
+    nodes: [...coreNodes, 'runnerPlugin'],
+    focus: ['runnerPlugin'],
+    flows: [flows.registerRunner, flows.requestPlugin],
+    example: 'data',
   },
   {
-    chapter: 2,
-    title: 'Resolve, load, then register.',
+    id: 'load-plugin',
+    title: 'Resolve and load a web plugin',
     caption:
-      'The host resolves the requested plugin ID, loads its web bundle, and registers it with the Conduit and tab service.',
+      'The host resolves the requested plugin ID, loads its web entry point, and registers it with the Conduit and tab service.',
     detail:
-      'The frontend first checks built-in plugins. External web plugins resolve through the plugin catalog or a module-provided tab URL. The catalog’s location is configurable.',
-    focus: ['plugins', 'hostPlugin', 'hostBridge'],
-    route: 'plugin',
-    packet: 'ID → web bundle → plugin',
+      'The frontend checks built-in plugins first. External web plugins resolve through the configurable plugin catalog or a module-provided tab URL.',
+    nodes: [...pluginNodes, 'plugins'],
+    focus: ['plugins', 'hostPlugin'],
+    flows: [flows.pluginRequest, flows.pluginResponse],
+    example: 'data',
   },
   {
-    chapter: 2,
-    title: 'A channel connects the feature.',
+    id: 'plugin-channel',
+    title: 'Connect the visualization',
     caption:
-      'The two plugin pieces attach to an agreed channel. Structured data travels from the runner to a tiny frontend visualization.',
+      'The runner and web plugins attach to an agreed channel. Structured data becomes a small visualization in the frontend.',
     detail:
-      'Conceptual example: draw_data(pair(1, 2)). Py2JS registers its data-visualizer runner plugin and requests the host counterpart for chapter 2 onward.',
-    focus: ['hostPlugin', 'runnerPlugin', 'channels'],
-    route: 'visual',
-    packet: 'structured data',
-    code: 'draw_data(pair(1, 2))',
-    visual: true,
+      'The fixed example draw_data(pair(1, 2)) illustrates a reusable host visualization receiving evaluator-specific computation through a shared message format.',
+    nodes: pluginNodes,
+    focus: ['hostPlugin', 'runnerPlugin'],
+    flows: [flows.visual],
+    example: 'data',
+    showResult: true,
   },
   {
-    chapter: 2,
-    title: 'Not everything is downloaded.',
+    id: 'plugin-packaging',
+    title: 'Register installed plugins too',
     caption:
-      'External plugins arrive as bundles. Installable plugins are dependencies built into a host or runner. Both still need registration.',
+      'Some plugins arrive as external bundles. Others are installed dependencies already included in the host or runner. Both need registration.',
     detail:
-      'Packaging and execution location are separate choices. A plugin can run on the host or runner; its implementation may be bundled into that environment or loaded dynamically.',
-    focus: ['hostPlugin', 'runnerPlugin', 'bundles'],
-    route: 'packaging',
-    packet: 'built-in or external',
+      'Packaging is separate from execution location. The plugins wiki distinguishes external and installable plugins; the current implementations may supply extra host services at registration.',
+    nodes: pluginNodes,
+    focus: ['runnerPlugin'],
+    flows: [flows.package],
+    example: 'data',
   },
   {
-    chapter: 3,
-    title: 'An import asks for a module.',
+    id: 'module-import',
+    title: 'Request a module',
     caption:
-      'A module gives the Python program extra functions. The evaluator asks its runner-side module loader for the named module.',
+      'A Python import asks the runner’s module loader for extra program functions. A module is a specialized plugin with exports.',
     detail:
-      'This tour covers Source Academy modules, not local Python files or PyPI packages. Their loading mechanisms are different. The module-loader pair is itself implemented as plugins.',
-    focus: ['evaluator', 'runnerLoader'],
-    route: 'import',
-    packet: 'requestModule(name)',
-    code: 'from rune import heart, show\nshow(heart)',
+      'This tour covers Source Academy modules. Local Python files and PyPI packages use different mechanisms. The two module loaders are themselves plugins.',
+    nodes: [...moduleLoaderNodes, 'modules'],
+    focus: ['runnerLoader'],
+    flows: [flows.import],
+    example: 'rune',
   },
   {
-    chapter: 3,
-    title: 'The host resolves the location.',
+    id: 'module-resolve',
+    title: 'Resolve the module location',
     caption:
-      'The runner loader sends a module request to the host loader. The host consults its module catalog and returns a bundle URL and declared tabs.',
+      'The runner loader asks the host loader to resolve a module name. The host consults its catalog and returns a bundle URL and declared tabs.',
     detail:
-      'The host loader reads modules.json. It derives bundles/<moduleName>.js and returns the module’s tab names over the module-loader channel.',
+      'The host reads modules.json and derives bundles/<moduleName>.js. The loader response crosses a named channel; the runner then imports the bundle.',
+    nodes: [...moduleLoaderNodes, 'modules'],
     focus: ['hostLoader', 'runnerLoader', 'modules'],
-    route: 'resolve',
-    packet: 'module URL + tabs',
+    flows: [flows.moduleRequest, flows.catalog, flows.moduleResponse],
+    example: 'rune',
   },
   {
-    chapter: 3,
-    title: 'Load functions into the language.',
+    id: 'module-load',
+    title: 'Initialize the module exports',
     caption:
-      'The runner imports the bundle, registers it with the evaluator data interface, and initializes its exports. Python can now call those functions.',
+      'The runner imports the module bundle, registers it with the evaluator’s data interface, and initializes its exported functions.',
     detail:
-      'Conductor modules are specialized plugins. The data interface lets modules work with values without assuming how an evaluator represents them. Some values cross as identifiers.',
-    focus: ['module', 'evaluator', 'runnerLoader'],
-    route: 'module',
-    packet: 'import → register → initialise',
+      'The common data interface lets a module work without assuming the evaluator’s memory model. Some values pass directly; others use identifiers.',
+    nodes: [...moduleNodes, 'modules'],
+    focus: ['module', 'evaluator'],
+    flows: [flows.moduleBundle],
+    example: 'rune',
   },
   {
-    chapter: 3,
-    title: 'A module can open a display.',
+    id: 'module-call',
+    title: 'Call through the data interface',
     caption:
-      'When needed, the module requests one of its declared host tabs. A function call can then produce a visual response in the frontend.',
+      'The evaluator calls a module function through its data interface. Arguments and returned values cross this local boundary, not a host channel.',
     detail:
-      'The runner loader supplies a loadTab callback. The host resolves module tab bundles separately from module function bundles. Not every module needs a display.',
-    focus: ['module', 'hostPlugin', 'hostLoader'],
-    route: 'moduleTab',
-    packet: 'loadTab → host plugin',
-    visual: true,
+      'Modules expose functions to user programs. Their value interface is distinct from the messages that a visualization plugin sends between host and runner.',
+    nodes: moduleNodes,
+    focus: ['module', 'evaluator'],
+    flows: [flows.moduleCall, flows.moduleReturn],
+    example: 'rune',
   },
   {
-    chapter: 3,
-    title: 'One interface. Independent pieces.',
+    id: 'module-display',
+    title: 'Open a module display',
     caption:
-      'The frontend hosts the experience. Evaluators execute programs. Modules expose functions. Plugins connect capabilities through Conductor channels.',
+      'When a module needs a frontend display, it requests a declared host tab. show(heart) can then produce a visual response.',
     detail:
-      'This is a conceptual, source-informed simulation. It does not download or execute remote evaluator code. Replay any chapter to follow one path through the architecture.',
-    focus: ['all'],
-    output: true,
-    visual: true,
+      'The runner loader supplies a loadTab callback. The host resolves the tab bundle separately from the module function bundle. Not every module needs a display.',
+    nodes: moduleNodes,
+    focus: ['module', 'hostPlugin'],
+    flows: [flows.moduleCall, flows.loadTab],
+    example: 'rune',
+    showResult: true,
   },
-];
-export const references = [
-  [
-    'Conductor · framework & protocol',
-    'https://github.com/source-academy/conductor/blob/0022adeb7b8c95485804976ee741980e5c484418/docs/development.md',
-  ],
-  [
-    'Frontend · creating a runner',
-    'https://github.com/source-academy/frontend/blob/63bbd8c547916dfc4c02399a5c4ea6b07c313d4f/src/features/conductor/createConductor.ts',
-  ],
-  [
-    'py-slang · Py2JS evaluator',
-    'https://github.com/source-academy/py-slang/blob/f6b7406aea837b1526badecba1ace49677e5489f/src/conductor/Py2JsEvaluator.ts',
-  ],
-  [
-    'Plugins · module loader',
-    'https://github.com/source-academy/plugins/blob/7b21b319598450f8cc46d28247a8e24808b60dd1/src/runner/module-loader/src/index.ts',
-  ],
-  ['Plugins wiki · concepts', 'https://github.com/source-academy/plugins/wiki'],
+  {
+    id: 'overview',
+    title: 'Independent pieces, one interface',
+    caption:
+      'The frontend hosts the experience. Evaluators execute programs, modules expose functions, and plugins connect capabilities through Conductor.',
+    detail:
+      'This is a conceptual simulation informed by the linked source snapshots. It does not run Python or fetch external plugins. Replay a slide or run the fixed example to follow a path again.',
+    nodes: [...moduleNodes, 'languages', 'plugins', 'modules', 'bundle'],
+    focus: [],
+    flows: [],
+    example: 'rune',
+    showResult: true,
+  },
 ];
