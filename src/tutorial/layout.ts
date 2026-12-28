@@ -1,6 +1,12 @@
 import type { NodeId, Point } from './model';
 export type Bounds = Point & { width: number; height: number };
-export type Frame = Bounds & { label: string; sub?: string; badge?: boolean; parent?: NodeId };
+export type Frame = Bounds & {
+  label: string;
+  sub?: string;
+  badge?: boolean;
+  parent?: NodeId;
+  contentWidth?: number;
+};
 export const WORLD = { width: 1100, height: 750 };
 export const frames: Record<NodeId, Frame> = {
   tabBundle: { x: 375, y: 135, width: 310, height: 50, label: 'rune / Rune.js', badge: true },
@@ -52,6 +58,7 @@ export const frames: Record<NodeId, Frame> = {
     width: 340,
     height: 60,
     label: 'Data visualizer',
+    contentWidth: 190,
     sub: 'external · web bundle',
     parent: 'frontend',
   },
@@ -99,7 +106,12 @@ export function labelBounds(frame: Frame): Bounds {
   };
 }
 export function contentBounds(frame: Frame): Bounds {
-  return { x: frame.x + 14, y: frame.y + 37, width: frame.width - 28, height: frame.height - 39 };
+  return {
+    x: frame.x + 14,
+    y: frame.y + 37,
+    width: frame.contentWidth ?? frame.width - 28,
+    height: frame.height - 39,
+  };
 }
 export function contains(outer: Bounds, inner: Bounds): boolean {
   return (
@@ -112,3 +124,10 @@ export function contains(outer: Bounds, inner: Bounds): boolean {
 export function overlaps(a: Bounds, b: Bounds): boolean {
   return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
 }
+
+export const visualizationContent: Bounds = {
+  x: frames.hostPlugin.x + 230,
+  y: frames.hostPlugin.y + 33,
+  width: 80,
+  height: 25,
+};

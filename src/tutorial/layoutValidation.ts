@@ -5,6 +5,7 @@ import {
   labelBounds,
   overlaps,
   WORLD,
+  visualizationContent,
   type Frame,
 } from './layout';
 import type { NodeId } from './model';
@@ -44,6 +45,13 @@ export function validateFrames(frames: Record<NodeId, Frame>): string[] {
     for (const [node, frame] of entries.filter(([, value]) => value.parent === 'frontend'))
       if (overlaps(content, frame)) errors.push(`${id} overlaps ${node}`);
   }
+  if (!contains(frames.hostPlugin, visualizationContent))
+    errors.push('visualization: outside host plugin');
+  if (
+    overlaps(visualizationContent, labelBounds(frames.hostPlugin)) ||
+    overlaps(visualizationContent, contentBounds(frames.hostPlugin))
+  )
+    errors.push('visualization: overlaps plugin text');
   const contents = Object.entries(frontendContent);
   for (let i = 0; i < contents.length; i++)
     for (let j = i + 1; j < contents.length; j++)
