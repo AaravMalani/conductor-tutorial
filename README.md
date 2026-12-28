@@ -13,6 +13,7 @@ A minimal visual introduction to Source Academy’s Conductor architecture. No i
 
 ## Explore
 
+- Follow the growing connection and the data label returning along the same path.
 - Use **Back** and **Next** at the top to move through the slides. Each animation plays once.
 - Select **Replay slide** to repeat an animation, or **Run** to follow the currently displayed example.
 - Drag the canvas to pan. Scroll or pinch to zoom, and use **Reset view** to return to the overview.
