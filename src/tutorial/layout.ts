@@ -22,7 +22,7 @@ export const frames: Record<NodeId, Frame> = {
     x: 705,
     y: 245,
     width: 340,
-    height: 70,
+    height: 60,
     label: 'Python evaluator',
     sub: 'Py2JS · evaluator.js',
     parent: 'runner',

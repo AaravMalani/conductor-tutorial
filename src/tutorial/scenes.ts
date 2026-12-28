@@ -1,6 +1,12 @@
 import type { Slide } from './model';
 import { connections, flows } from './geometry';
-import { coreNodes, pluginNodes, moduleNodes, moduleLoaderNodes } from './examples';
+import {
+  coreNodes,
+  pluginNodes,
+  moduleNodes,
+  moduleLoaderNodes,
+  dataVisualizationFlows,
+} from './examples';
 export const scenes: Slide[] = [
   {
     id: 'intro',
@@ -144,13 +150,13 @@ export const scenes: Slide[] = [
     id: 'plugin-channel',
     title: 'Connect the visualization',
     caption:
-      'The bundled Data visualizer adapter sends pair(1, 2) over its channel. The externally loaded Data visualizer displays its two fields in the frontend.',
+      'The Python evaluator calls draw_data(pair(1, 2)) through its bundled Data visualizer adapter, which sends the pair over its channel. The externally loaded Data visualizer displays its two fields in the frontend.',
     detail:
       'The fixed example draw_data(pair(1, 2)) illustrates a reusable host visualization receiving evaluator-specific computation through a shared message format.',
     nodes: pluginNodes,
     focus: ['hostPlugin', 'runnerPlugin'],
     channels: [connections.core, connections.visual],
-    flows: [flows.visual],
+    flows: dataVisualizationFlows,
     example: 'data',
     showResult: true,
   },

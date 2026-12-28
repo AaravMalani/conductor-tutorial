@@ -46,7 +46,12 @@ export const connections = {
     port('evaluator', 'bottom', 0.7),
     'call',
   ),
-  register: link('register', port('evaluator', 'right'), port('runnerPlugin', 'right'), 'register'),
+  register: link(
+    'register',
+    port('evaluator', 'bottom', 0.3),
+    port('runnerPlugin', 'top', 0.7),
+    'register',
+  ),
   pluginCatalog: link(
     'plugin-catalog',
     port('hostBridge', 'right', 0.2),
@@ -76,7 +81,13 @@ export const connections = {
     port('module', 'right'),
     'register',
   ),
-  moduleCall: link('module-call', port('evaluator', 'bottom'), port('module', 'top'), 'call', true),
+  moduleCall: link(
+    'module-call',
+    port('evaluator', 'bottom', 0.3),
+    port('module', 'top', 0.7),
+    'call',
+    true,
+  ),
   tab: link('module-tab', port('hostBridge', 'right', 0.25), port('module', 'left'), 'message'),
   tabFetch: link(
     'tab-fetch',
@@ -194,6 +205,16 @@ export const flows = {
     'forward',
     'register visualizer',
   ),
+  drawData: {
+    ...flow(
+      'draw-data',
+      'evaluator calls draw_data(pair(1, 2))',
+      connections.register,
+      'forward',
+      'draw_data(...)',
+    ),
+    kind: 'call' as const,
+  },
   visual: flow('visual', 'structured data', connections.visual, 'reverse', 'pair(1, 2)'),
   import: flow('import', 'requestModule("rune")', connections.import, 'forward', 'rune'),
   moduleRequest: flow(

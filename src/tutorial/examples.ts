@@ -20,6 +20,7 @@ export const coreNodes: NodeId[] = [
 export const pluginNodes: NodeId[] = [...coreNodes, 'hostPlugin', 'runnerPlugin'];
 export const moduleLoaderNodes: NodeId[] = [...pluginNodes, 'hostLoader', 'runnerLoader'];
 export const moduleNodes: NodeId[] = [...moduleLoaderNodes, 'module'];
+export const dataVisualizationFlows: Flow[] = [flows.drawData, flows.visual];
 export const examples: Record<ExampleId, Example> = {
   arithmetic: {
     code: 'print(1 + 2)',
@@ -48,7 +49,7 @@ export const examples: Record<ExampleId, Example> = {
     channels: [connections.core, connections.visual],
     resultKind: 'visualization',
     nodes: pluginNodes,
-    flows: [flows.entry, flows.visual],
+    flows: [flows.entry, ...dataVisualizationFlows],
   },
   rune: {
     code: 'from rune import heart, show\nshow(heart)',

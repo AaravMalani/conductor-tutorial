@@ -203,3 +203,12 @@ test('moving labels stay visible while crossing idle channels', () => {
   expect(labels[1]!.y).toBeGreaterThan(labels[2]!.y);
 });
 
+test('both visualization calls originate in the evaluator before channel output', () => {
+  expect(flows.drawData.connection.from.node).toBe('evaluator');
+  expect(flows.moduleCall.connection.from.node).toBe('evaluator');
+  expect(flows.drawData.kind).toBe('call');
+  expect(examples.data.flows.map((flow) => flow.id)).toEqual(['entry', 'draw-data', 'visual']);
+  expect(examples.rune.flows.indexOf(flows.moduleCall)).toBeLessThan(
+    examples.rune.flows.indexOf(flows.runeDisplay),
+  );
+});
