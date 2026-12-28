@@ -47,6 +47,7 @@ for (const scenario of [
 }
 test('request and response reuse one bidirectional connection and reversed docking points', () => {
   expect(flows.languageRequest.connection).toBe(flows.languageResponse.connection);
+  expect(flows.requestPlugin.connection).toBe(connections.core);
   expect(flows.evaluatorRequest.connection).toBe(flows.evaluatorResponse.connection);
   const nodes: NodeId[] = ['frontend', 'languages'];
   const routed = routeFlows([flows.languageRequest, flows.languageResponse], nodes);
@@ -101,4 +102,9 @@ test('bundle downloads are one-way and output begins at the evaluator', () => {
   const output = scenes.find((scene) => scene.id === 'output')!.flows;
   expect(output.map((flow) => flow.id)).toEqual(['evaluator-output', 'output', 'render-output']);
   expect(output[0].connection.from.node).toBe('evaluator');
+});
+
+test('port directions count toward bends, avoiding unnecessary elbows on downloads', () => {
+  const points = routeConnection(connections.bundle, ['frontend', 'languages', 'bundle']);
+  expect(points).toHaveLength(6);
 });

@@ -43,13 +43,6 @@ export const connections = {
     'call',
   ),
   register: link('register', port('evaluator', 'right'), port('runnerPlugin', 'right'), 'register'),
-  pluginRequest: link(
-    'plugin-request',
-    port('hostBridge', 'bottom'),
-    port('runnerPlugin', 'left'),
-    'message',
-    true,
-  ),
   pluginCatalog: link(
     'plugin-catalog',
     port('hostBridge', 'right'),
@@ -163,7 +156,7 @@ export const flows = {
   ),
   output: flow('output', 'output "3"', connections.core, 'reverse'),
   registerRunner: flow('register-runner', 'registerPlugin', connections.register),
-  requestPlugin: flow('request-plugin', 'hostLoadPlugin(id)', connections.pluginRequest, 'reverse'),
+  requestPlugin: flow('request-plugin', 'hostLoadPlugin(id)', connections.core, 'reverse'),
   pluginRequest: flow(
     'plugin-request',
     'resolve web entry point',

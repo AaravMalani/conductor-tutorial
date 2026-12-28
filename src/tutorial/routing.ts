@@ -105,12 +105,12 @@ export function routeConnection(connection: Connection, nodes: NodeId[]): number
   const first: Entry = {
     x: xs.indexOf(start.x),
     y: ys.indexOf(start.y),
-    direction: 0,
+    direction: connection.from.side === 'left' || connection.from.side === 'right' ? 1 : 2,
     cost: 0,
     score: 0,
     key: '',
   };
-  first.key = key(first.x, first.y, 0);
+  first.key = key(first.x, first.y, first.direction);
   const queue = [first];
   const costs = new Map([[first.key, 0]]);
   const previous = new Map<string, Entry>();
@@ -135,8 +135,11 @@ export function routeConnection(connection: Connection, nodes: NodeId[]): number
       const a = { x: xs[current.x], y: ys[current.y] },
         b = { x: xs[x], y: ys[y] };
       if (obstacles.some((box) => segmentCrosses(a, b, box))) continue;
+      const endDirection = connection.to.side === 'left' || connection.to.side === 'right' ? 1 : 2;
+      const endBend = b.x === end.x && b.y === end.y && direction !== endDirection ? 24 : 0;
       const cost =
         current.cost +
+        endBend +
         Math.abs(a.x - b.x) +
         Math.abs(a.y - b.y) +
         (current.direction && current.direction !== direction ? 24 : 0);
