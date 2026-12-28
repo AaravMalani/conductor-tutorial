@@ -5,10 +5,12 @@ export const FONT = 'IBM Plex Mono';
 export function FrameBox({
   frame,
   active,
+  idle = false,
   theme,
 }: {
   frame: Frame;
   active: boolean;
+  idle?: boolean;
   theme: Theme;
 }) {
   const label = labelBounds(frame),
@@ -31,7 +33,7 @@ export function FrameBox({
         fontSize={14}
         verticalAlign="middle"
         fontFamily={FONT}
-        fill={active ? theme.accent : theme.text}
+        fill={active ? theme.accent : idle ? theme.muted : theme.text}
       />
       {frame.sub && (
         <Text {...content} text={frame.sub} fontSize={12} fontFamily={FONT} fill={theme.muted} />

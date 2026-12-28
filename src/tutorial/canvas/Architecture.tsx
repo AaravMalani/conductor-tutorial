@@ -1,8 +1,9 @@
 import { Group, Text } from './konva';
-import { frames, frontendContent, visualizationContent } from '../layout';
+import { frames, frontendContent, visualizationContent, runeContent } from '../layout';
 import type { Example } from '../examples';
 import type { NodeId, Theme } from '../model';
 import { workerOpacity } from '../workerEntrance';
+import { RuneVisualization } from './RuneVisualization';
 import { PairVisualization } from './PairVisualization';
 import { FONT, FrameBox, InternetBadge } from './primitives';
 type Props = {
@@ -18,36 +19,30 @@ export function Architecture({ nodes, focus, theme, example, showResult, bootPro
   return (
     <Group listening={false}>
       {nodes.map((id) => {
-        const original = frames[id];
-        const frame =
-          id === 'hostPlugin' && example.visualization === 'rune'
-            ? { ...original, label: 'Rune tab', sub: 'external · Rune.js' }
-            : original;
+        const frame = frames[id];
         const opacity =
-          id === 'runner' || original.parent === 'runner' ? workerOpacity(id, bootProgress) : 1;
+          id === 'runner' || frame.parent === 'runner' ? workerOpacity(id, bootProgress) : 1;
         return (
           <Group key={id} opacity={opacity}>
             {frame.badge ? (
               <InternetBadge frame={frame} active={focus.includes(id)} theme={theme} />
             ) : (
-              <FrameBox frame={frame} active={focus.includes(id)} theme={theme} />
+              <FrameBox
+                frame={frame}
+                active={focus.includes(id)}
+                idle={Boolean(frame.plugin) && !focus.includes(id)}
+                theme={theme}
+              />
             )}
             {id === 'hostPlugin' && showResult && example.visualization === 'pair' && (
               <PairVisualization
                 x={visualizationContent.x}
                 y={visualizationContent.y}
-                theme={theme}
+                theme={focus.includes(id) ? theme : { ...theme, accent: theme.muted }}
               />
             )}
-            {id === 'hostPlugin' && showResult && example.visualization === 'rune' && (
-              <Text
-                {...visualizationContent}
-                text="♡"
-                align="center"
-                fontFamily={FONT}
-                fontSize={24}
-                fill={theme.accent}
-              />
+            {id === 'runeTab' && showResult && example.visualization === 'rune' && (
+              <RuneVisualization bounds={runeContent} theme={theme} />
             )}
           </Group>
         );
