@@ -5,13 +5,15 @@ export type Frame = Bounds & {
   sub?: string;
   badge?: boolean;
   parent?: NodeId;
-  contentWidth?: number;
+  textWidth?: number;
+  plugin?: boolean;
 };
-export const WORLD = { width: 1100, height: 750 };
+export const WORLD = { width: 1100, height: 780 };
 export const frames: Record<NodeId, Frame> = {
+  moduleBundle: { x: 55, y: 135, width: 285, height: 50, label: 'bundles/rune.js', badge: true },
   tabBundle: { x: 375, y: 135, width: 310, height: 50, label: 'rune / Rune.js', badge: true },
-  frontend: { x: 55, y: 220, width: 400, height: 480, label: 'Frontend' },
-  runner: { x: 675, y: 220, width: 400, height: 480, label: 'Runner · Web Worker' },
+  frontend: { x: 55, y: 220, width: 400, height: 510, label: 'Frontend' },
+  runner: { x: 675, y: 220, width: 400, height: 510, label: 'Runner · Web Worker' },
   languages: { x: 745, y: 65, width: 305, height: 55, label: 'Language Directory', badge: true },
   bundle: { x: 745, y: 135, width: 305, height: 50, label: 'py-slang / evaluator.js', badge: true },
   plugins: { x: 55, y: 65, width: 285, height: 55, label: 'Plugin Directory', badge: true },
@@ -26,8 +28,9 @@ export const frames: Record<NodeId, Frame> = {
     parent: 'runner',
   },
   module: {
+    plugin: true,
     x: 705,
-    y: 355,
+    y: 335,
     width: 340,
     height: 55,
     label: 'rune module',
@@ -35,8 +38,9 @@ export const frames: Record<NodeId, Frame> = {
     parent: 'runner',
   },
   hostBridge: {
+    plugin: true,
     x: 85,
-    y: 435,
+    y: 405,
     width: 340,
     height: 60,
     label: 'Host bridge',
@@ -44,27 +48,41 @@ export const frames: Record<NodeId, Frame> = {
     parent: 'frontend',
   },
   runnerBridge: {
+    plugin: true,
     x: 705,
-    y: 435,
+    y: 405,
     width: 340,
     height: 60,
     label: 'Runner bridge',
     sub: 'bundled · evaluator.js / Conduit',
     parent: 'runner',
   },
-  hostPlugin: {
+  runeTab: {
+    plugin: true,
     x: 85,
-    y: 525,
+    y: 565,
+    width: 340,
+    height: 60,
+    label: 'Rune tab',
+    sub: 'external · Rune.js',
+    textWidth: 190,
+    parent: 'frontend',
+  },
+  hostPlugin: {
+    plugin: true,
+    x: 85,
+    y: 485,
     width: 340,
     height: 60,
     label: 'Data visualizer',
-    contentWidth: 190,
+    textWidth: 190,
     sub: 'external · web bundle',
     parent: 'frontend',
   },
   runnerPlugin: {
+    plugin: true,
     x: 705,
-    y: 525,
+    y: 485,
     width: 340,
     height: 60,
     label: 'Data visualizer adapter',
@@ -72,8 +90,9 @@ export const frames: Record<NodeId, Frame> = {
     parent: 'runner',
   },
   hostLoader: {
+    plugin: true,
     x: 85,
-    y: 615,
+    y: 645,
     width: 340,
     height: 60,
     label: 'Module loader',
@@ -81,8 +100,9 @@ export const frames: Record<NodeId, Frame> = {
     parent: 'frontend',
   },
   runnerLoader: {
+    plugin: true,
     x: 705,
-    y: 615,
+    y: 645,
     width: 340,
     height: 60,
     label: 'Module loader',
@@ -101,7 +121,7 @@ export function labelBounds(frame: Frame): Bounds {
   return {
     x: frame.x + (frame.badge ? 48 : 14),
     y: frame.y + (frame.badge ? (frame.height - 19) / 2 : 13),
-    width: frame.width - (frame.badge ? 62 : 28),
+    width: frame.badge ? frame.width - 62 : (frame.textWidth ?? frame.width - 28),
     height: 19,
   };
 }
@@ -109,7 +129,7 @@ export function contentBounds(frame: Frame): Bounds {
   return {
     x: frame.x + 14,
     y: frame.y + 37,
-    width: frame.contentWidth ?? frame.width - 28,
+    width: frame.textWidth ?? frame.width - 28,
     height: frame.height - 39,
   };
 }
@@ -127,7 +147,14 @@ export function overlaps(a: Bounds, b: Bounds): boolean {
 
 export const visualizationContent: Bounds = {
   x: frames.hostPlugin.x + 230,
-  y: frames.hostPlugin.y + 33,
+  y: frames.hostPlugin.y + (frames.hostPlugin.height - 25) / 2,
+  width: 80,
+  height: 25,
+};
+
+export const runeContent: Bounds = {
+  x: frames.runeTab.x + 230,
+  y: frames.runeTab.y + (frames.runeTab.height - 25) / 2,
   width: 80,
   height: 25,
 };

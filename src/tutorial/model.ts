@@ -14,7 +14,9 @@ export type NodeId =
   | 'hostLoader'
   | 'runnerLoader'
   | 'module'
-  | 'tabBundle';
+  | 'tabBundle'
+  | 'moduleBundle'
+  | 'runeTab';
 export type PortSide = 'left' | 'right' | 'top' | 'bottom';
 export type Endpoint = { node: NodeId; side: PortSide; fraction?: number; content?: 'output' };
 export type Connection = {
@@ -23,6 +25,7 @@ export type Connection = {
   to: Endpoint;
   kind: 'fetch' | 'message' | 'register' | 'call';
   bidirectional: boolean;
+  persistent?: boolean;
 };
 export type Flow = {
   id: string;
@@ -42,6 +45,7 @@ export type Slide = {
   flows: Flow[];
   example: ExampleId;
   showResult?: boolean;
+  channels?: Connection[];
 };
 export type Theme = {
   background: string;
