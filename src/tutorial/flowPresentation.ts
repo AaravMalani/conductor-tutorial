@@ -1,6 +1,6 @@
 import { frames, frontendContent, labelBounds, overlaps, WORLD, type Bounds } from './layout';
 import type { Connection, Flow, NodeId } from './model';
-import { routeConnection } from './routing';
+import { routeConnection, segmentCrosses } from './routing';
 import { pointOnPath, reversePath, trimPath } from './pathGeometry';
 import { animationFrame } from './playback';
 export { pathLength, reversePath } from './pathGeometry';
@@ -90,7 +90,21 @@ export function presentFlows(
     box.y >= 0 &&
     box.x + box.width <= WORLD.width &&
     box.y + box.height <= WORLD.height &&
-    !occupied.some((item) => overlaps(box, item));
+    !occupied.some((item) => overlaps(box, item)) &&
+    !connections
+      .filter((connection) => connection.id !== flow.connection.id)
+      .some((connection) => {
+        for (let i = 2; i < connection.points.length; i += 2)
+          if (
+            segmentCrosses(
+              { x: connection.points[i - 2], y: connection.points[i - 1] },
+              { x: connection.points[i], y: connection.points[i + 1] },
+              box,
+            )
+          )
+            return true;
+        return false;
+      });
   let payload = boxAt(local);
   if (progress === 1) {
     const options = Array.from({ length: 99 }, (_, i) => (i + 1) / 100).sort(

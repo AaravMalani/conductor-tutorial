@@ -74,7 +74,7 @@ Accepted by the repository owner for this tutorial. Apply the [SWE playbook](htt
 - Label bundled frontend/evaluator components and external resources explicitly. Preserve one shared route for request/response traffic; a bundle download is directional.
 
 - Keep established channels visible with arrowheads at both ends. Highlight the channel carrying the current message; gray it when idle, including after playback completes. Retain loaded plugins through subsequent slides and gray inactive plugin labels/outlines. Keep Data visualizer and Rune tab as distinct components.
-- Keep completed transient fetch/call/registration arrows out of subsequent operations. Separate docking positions for catalog fetches and live channels. Validate that distinct connections never share collinear segments; perpendicular crossings are allowed.
+- Keep completed transient fetch/call/registration arrows out of subsequent operations. Separate docking positions for catalog fetches and live channels. Validate that distinct connections never share collinear segments; perpendicular crossings are allowed and need a small visual gap to avoid implying a junction. Payload labels must not cover unrelated links.
 - The checked Py2JsEvaluator constructor registers the Data visualizer runner adapter, then calls conductor.hostLoadPlugin itself. Show that evaluator-to-runner-bridge call and the channel request to the host; do not attribute it to the adapter.
 - Fold plugin packaging information into registration/loading slides; remove the separate packaging slide.
 - Module metadata returns a URL. Draw bundles/rune.js as a separate external bundle resource and fetch it from the runner loader before local module registration.

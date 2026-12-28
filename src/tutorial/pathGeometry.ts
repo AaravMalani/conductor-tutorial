@@ -44,3 +44,26 @@ export const reversePath = (points: number[]): number[] => {
   for (let i = points.length - 2; i >= 0; i -= 2) result.push(points[i], points[i + 1]);
   return result;
 };
+
+/** Crossings between orthogonal paths; collinear overlaps are a routing error, not a junction. */
+export function pathCrossings(first: number[], second: number[]): Point[] {
+  const result: Point[] = [];
+  for (let i = 2; i < first.length; i += 2)
+    for (let j = 2; j < second.length; j += 2) {
+      const a = first.slice(i - 2, i + 2),
+        b = second.slice(j - 2, j + 2);
+      const horizontal = a[1] === a[3] ? a : b;
+      const vertical = a[1] === a[3] ? b : a;
+      if (horizontal[1] !== horizontal[3] || vertical[0] !== vertical[2]) continue;
+      const x = vertical[0],
+        y = horizontal[1];
+      if (
+        x > Math.min(horizontal[0], horizontal[2]) &&
+        x < Math.max(horizontal[0], horizontal[2]) &&
+        y >= Math.min(vertical[1], vertical[3]) &&
+        y <= Math.max(vertical[1], vertical[3])
+      )
+        result.push({ x, y });
+    }
+  return result;
+}

@@ -10,6 +10,7 @@ import {
   routeFlows,
   routeChannels,
 } from '../src/tutorial/flowPresentation';
+import { pathCrossings } from '../src/tutorial/pathGeometry';
 import type { NodeId } from '../src/tutorial/model';
 
 for (const scenario of [
@@ -50,6 +51,19 @@ for (const scenario of [
     const presentation = presentFlows(routed, 1, scenario.nodes, channels);
     for (const progress of [0, 0.1, 0.25, 0.4, 0.6, 0.8, 1]) {
       const frame = presentFlows(routed, progress, scenario.nodes, channels);
+      if (frame.payload) {
+        for (const connection of frame.connections.filter(
+          (connection) => connection.id !== frame.phase?.connection.id,
+        ))
+          for (let i = 2; i < connection.points.length; i += 2)
+            expect(
+              segmentCrosses(
+                { x: connection.points[i - 2], y: connection.points[i - 1] },
+                { x: connection.points[i], y: connection.points[i + 1] },
+                frame.payload,
+              ),
+            ).toBe(false);
+      }
       for (let a = 0; a < frame.connections.length; a++)
         for (let b = a + 1; b < frame.connections.length; b++) {
           const first = frame.connections[a],
@@ -165,4 +179,9 @@ function pathsOverlap(first: number[], second: number[]): boolean {
 test('the connection overlap check rejects shared segments but allows crossings', () => {
   expect(pathsOverlap([0, 0, 100, 0], [40, 0, 140, 0])).toBe(true);
   expect(pathsOverlap([0, 0, 100, 0], [40, -10, 40, 10])).toBe(false);
+});
+
+test('path crossings get a gap rather than becoming apparent junctions', () => {
+  expect(pathCrossings([0, 0, 100, 0], [40, -10, 40, 10])).toEqual([{ x: 40, y: 0 }]);
+  expect(pathCrossings([0, 0, 100, 0], [40, 0, 140, 0])).toEqual([]);
 });
