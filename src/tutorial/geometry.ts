@@ -13,6 +13,10 @@ const link = (
   kind: Connection['kind'],
   bidirectional = false,
 ): Connection => ({ id, from, to, kind, bidirectional });
+const channel = (id: string, from: Endpoint, to: Endpoint): Connection => ({
+  ...link(id, from, to, 'message', true),
+  persistent: true,
+});
 export const connections = {
   language: link(
     'language',
@@ -35,7 +39,7 @@ export const connections = {
     { node: 'frontend', side: 'bottom', fraction: 0.85, content: 'output' },
     'message',
   ),
-  core: link('core', port('hostBridge', 'right'), port('runnerBridge', 'left'), 'message', true),
+  core: channel('core', port('hostBridge', 'right'), port('runnerBridge', 'left')),
   evaluate: link(
     'evaluate',
     port('evaluator', 'bottom', 0.3),
@@ -45,50 +49,55 @@ export const connections = {
   register: link('register', port('evaluator', 'right'), port('runnerPlugin', 'right'), 'register'),
   pluginCatalog: link(
     'plugin-catalog',
-    port('hostBridge', 'right'),
+    port('hostBridge', 'right', 0.2),
     port('plugins', 'right'),
     'fetch',
     true,
   ),
-  visual: link(
-    'visual',
-    port('hostPlugin', 'right'),
-    port('runnerPlugin', 'left'),
-    'message',
-    true,
-  ),
+  visual: channel('visual', port('hostPlugin', 'right'), port('runnerPlugin', 'left')),
   import: link('import', port('evaluator', 'right'), port('runnerLoader', 'right'), 'message'),
-  moduleLookup: link(
-    'module-lookup',
-    port('hostLoader', 'right'),
-    port('runnerLoader', 'left'),
-    'message',
-    true,
-  ),
+  moduleLookup: channel('module-lookup', port('hostLoader', 'right'), port('runnerLoader', 'left')),
   moduleCatalog: link(
     'module-catalog',
-    port('hostLoader', 'right'),
+    port('hostLoader', 'right', 0.2),
     port('modules', 'bottom'),
     'fetch',
     true,
   ),
-  moduleBundle: link('module-bundle', port('modules', 'right'), port('module', 'left'), 'fetch'),
+  moduleBundle: link(
+    'module-bundle',
+    port('runnerLoader', 'left', 0.2),
+    port('moduleBundle', 'right'),
+    'fetch',
+  ),
+  moduleRegister: link(
+    'module-register',
+    port('runnerLoader', 'right'),
+    port('module', 'right'),
+    'register',
+  ),
   moduleCall: link('module-call', port('evaluator', 'bottom'), port('module', 'top'), 'call', true),
   tab: link('module-tab', port('hostBridge', 'right', 0.25), port('module', 'left'), 'message'),
   tabFetch: link(
     'tab-fetch',
-    port('hostBridge', 'right'),
+    port('hostBridge', 'right', 0.8),
     port('tabBundle', 'bottom'),
     'fetch',
     true,
   ),
+  pluginRegister: link(
+    'plugin-register',
+    port('hostBridge', 'bottom', 0.25),
+    port('hostPlugin', 'top', 0.25),
+    'register',
+  ),
   tabRegister: link(
     'tab-register',
     port('hostBridge', 'bottom'),
-    port('hostPlugin', 'top'),
+    port('runeTab', 'top'),
     'register',
   ),
-  runeDisplay: link('rune-display', port('module', 'left'), port('hostPlugin', 'right'), 'message'),
+  runeDisplay: channel('rune-display', port('module', 'left'), port('runeTab', 'right')),
 };
 const flow = (
   id: string,
@@ -156,6 +165,13 @@ export const flows = {
   ),
   output: flow('output', 'output "3"', connections.core, 'reverse'),
   registerRunner: flow('register-runner', 'registerPlugin', connections.register),
+  hostLoadCall: flow(
+    'host-load-call',
+    'Py2JsEvaluator calls hostLoadPlugin',
+    connections.evaluatorBridge,
+    'forward',
+    'hostLoadPlugin(id)',
+  ),
   requestPlugin: flow('request-plugin', 'hostLoadPlugin(id)', connections.core, 'reverse'),
   pluginRequest: flow(
     'plugin-request',
@@ -174,18 +190,11 @@ export const flows = {
   pluginRegister: flow(
     'plugin-register',
     'host registers Data visualizer',
-    connections.tabRegister,
+    connections.pluginRegister,
     'forward',
     'register visualizer',
   ),
   visual: flow('visual', 'structured data', connections.visual, 'reverse', 'pair(1, 2)'),
-  package: flow(
-    'package',
-    'installed dependency → register',
-    connections.register,
-    'forward',
-    'register plugin',
-  ),
   import: flow('import', 'requestModule("rune")', connections.import, 'forward', 'rune'),
   moduleRequest: flow(
     'module-request',
@@ -215,12 +224,26 @@ export const flows = {
     'forward',
     'bundle URL + tabs',
   ),
-  moduleBundle: flow(
-    'module-bundle',
-    'import → register → initialise',
+  moduleFetch: flow(
+    'module-fetch',
+    'runner imports the resolved module URL',
     connections.moduleBundle,
     'forward',
-    'module bundle',
+    'GET bundles/rune.js',
+  ),
+  moduleBundle: flow(
+    'module-bundle',
+    'download rune module bundle',
+    connections.moduleBundle,
+    'reverse',
+    'rune.js',
+  ),
+  moduleRegister: flow(
+    'module-register',
+    'register and initialize rune exports',
+    connections.moduleRegister,
+    'forward',
+    'register rune',
   ),
   moduleCall: flow(
     'module-call',

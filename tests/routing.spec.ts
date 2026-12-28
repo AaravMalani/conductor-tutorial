@@ -8,15 +8,22 @@ import {
   presentFlows,
   reversePath,
   routeFlows,
+  routeChannels,
 } from '../src/tutorial/flowPresentation';
 import type { NodeId } from '../src/tutorial/model';
 
 for (const scenario of [
-  ...scenes.map((scene) => ({ name: scene.id, nodes: scene.nodes, flows: scene.flows })),
+  ...scenes.map((scene) => ({
+    name: scene.id,
+    nodes: scene.nodes,
+    flows: scene.flows,
+    channels: scene.channels ?? [],
+  })),
   ...Object.entries(examples).map(([name, example]) => ({
     name: `Run ${name}`,
     nodes: example.nodes,
     flows: example.flows,
+    channels: example.channels,
   })),
 ]) {
   test(`connections dock correctly and avoid occupied areas: ${scenario.name}`, () => {
@@ -39,7 +46,20 @@ for (const scenario of [
           ).toBe(false);
       }
     }
-    const presentation = presentFlows(routed, 1, scenario.nodes);
+    const channels = routeChannels(scenario.channels, scenario.nodes);
+    const presentation = presentFlows(routed, 1, scenario.nodes, channels);
+    for (const progress of [0, 0.1, 0.25, 0.4, 0.6, 0.8, 1]) {
+      const frame = presentFlows(routed, progress, scenario.nodes, channels);
+      for (let a = 0; a < frame.connections.length; a++)
+        for (let b = a + 1; b < frame.connections.length; b++) {
+          const first = frame.connections[a],
+            second = frame.connections[b];
+          expect(
+            pathsOverlap(first.points, second.points),
+            `${first.id} overlaps ${second.id} at ${progress}`,
+          ).toBe(false);
+        }
+    }
     expect(new Set(presentation.connections.map((connection) => connection.id)).size).toBe(
       presentation.connections.length,
     );
@@ -107,4 +127,42 @@ test('bundle downloads are one-way and output begins at the evaluator', () => {
 test('port directions count toward bends, avoiding unnecessary elbows on downloads', () => {
   const points = routeConnection(connections.bundle, ['frontend', 'languages', 'bundle']);
   expect(points).toHaveLength(6);
+});
+
+test('idle channels remain full bidirectional links between operations', () => {
+  const nodes = examples.rune.nodes;
+  const channels = routeChannels(examples.rune.channels, nodes);
+  const frame = presentFlows(routeFlows([flows.import], nodes), 1, nodes, channels);
+  for (const channel of channels) {
+    const visible = frame.connections.find(
+      (connection) => connection.id === channel.connection.id,
+    )!;
+    expect(visible.bidirectional).toBe(true);
+    expect(visible.active).toBe(false);
+    expect(visible.points).toEqual(channel.points);
+  }
+  expect(presentFlows([], 1, nodes, channels).connections).toHaveLength(channels.length);
+});
+
+function pathsOverlap(first: number[], second: number[]): boolean {
+  for (let i = 2; i < first.length; i += 2)
+    for (let j = 2; j < second.length; j += 2) {
+      const p = first.slice(i - 2, i + 2),
+        q = second.slice(j - 2, j + 2);
+      const horizontal = p[1] === p[3] && q[1] === q[3] && p[1] === q[1];
+      const vertical = p[0] === p[2] && q[0] === q[2] && p[0] === q[0];
+      const axis = horizontal ? 0 : 1;
+      if (
+        (horizontal || vertical) &&
+        Math.min(Math.max(p[axis], p[axis + 2]), Math.max(q[axis], q[axis + 2])) -
+          Math.max(Math.min(p[axis], p[axis + 2]), Math.min(q[axis], q[axis + 2])) >
+          0.01
+      )
+        return true;
+    }
+  return false;
+}
+test('the connection overlap check rejects shared segments but allows crossings', () => {
+  expect(pathsOverlap([0, 0, 100, 0], [40, 0, 140, 0])).toBe(true);
+  expect(pathsOverlap([0, 0, 100, 0], [40, -10, 40, 10])).toBe(false);
 });
