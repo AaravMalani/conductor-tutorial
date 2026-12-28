@@ -10,8 +10,8 @@ export type Frame = Bounds & {
 };
 export const WORLD = { width: 1100, height: 780 };
 export const frames: Record<NodeId, Frame> = {
-  moduleBundle: { x: 55, y: 135, width: 285, height: 50, label: 'bundles/rune.js', badge: true },
-  tabBundle: { x: 375, y: 135, width: 310, height: 50, label: 'rune / Rune.js', badge: true },
+  moduleBundle: { x: 55, y: 135, width: 285, height: 50, label: 'bundles / rune.js', badge: true },
+  tabBundle: { x: 375, y: 135, width: 310, height: 50, label: 'tabs / Rune.js', badge: true },
   frontend: { x: 55, y: 220, width: 400, height: 510, label: 'Frontend' },
   runner: { x: 675, y: 220, width: 400, height: 510, label: 'Runner · Web Worker' },
   languages: { x: 745, y: 65, width: 305, height: 55, label: 'Language Directory', badge: true },
