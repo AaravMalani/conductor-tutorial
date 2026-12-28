@@ -25,6 +25,8 @@ jobs:
       - name: Surface test failures in check annotations
         if: failure()
         run: node scripts/ci-failures.mjs
+        env:
+          GUI_DIAGNOSTICS: '1'
       - name: Generate visual review sheets
         if: always()
         run: npm run visual:report

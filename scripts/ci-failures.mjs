@@ -12,7 +12,8 @@ try {
   if (error.code === 'ENOENT') process.exit(0);
   throw error;
 }
-function visit(suite) {
+let previewed = false;
+async function visit(suite) {
   for (const spec of suite.specs ?? [])
     for (const test of spec.tests ?? []) {
       if (test.status !== 'unexpected') continue;
@@ -21,7 +22,19 @@ function visit(suite) {
         .map((error) => error.message ?? error.value ?? '')
         .join('\n');
       console.log(`::error title=${escape(spec.title)}::${escape(message.slice(0, 5000))}`);
+      if (process.env.GUI_DIAGNOSTICS === '1' && !previewed) {
+        previewed = true;
+        for (const kind of ['actual', 'diff']) {
+          const attachment = result.attachments?.find(
+            (item) => item.name.endsWith(`-${kind}`) && item.contentType === 'image/png',
+          );
+          if (!attachment?.path) continue;
+          const image = await readFile(attachment.path);
+          if (image.length < 45000)
+            console.log(`::notice title=GUI diagnostic ${kind}::${image.toString('base64')}`);
+        }
+      }
     }
-  for (const child of suite.suites ?? []) visit(child);
+  for (const child of suite.suites ?? []) await visit(child);
 }
-for (const suite of report.suites ?? []) visit(suite);
+for (const suite of report.suites ?? []) await visit(suite);
