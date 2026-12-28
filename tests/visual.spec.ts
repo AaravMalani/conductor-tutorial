@@ -153,3 +153,100 @@ test('animation rune downloads from a separate bundle resource', async ({ page }
   await expect(page.locator('.diagram-viewport')).toHaveAttribute('data-phase', 'module-bundle');
   await capture(page, 'animation-module-download');
 });
+
+async function captureFlowMoment(
+  page: Page,
+  sceneId: string,
+  flowId: string,
+  fraction: number,
+  name: string,
+  expectedPayload?: string,
+) {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
+  await openSlide(page, sceneId, false);
+  const scene = scenes.find((scene) => scene.id === sceneId)!;
+  const routed = routeFlows(scene.flows, scene.nodes);
+  const index = routed.findIndex((item) => item.flow.id === flowId);
+  const start = routed
+    .slice(0, index)
+    .reduce((total, item) => total + phaseDuration(item.points), 0);
+  const travel = phaseDuration(routed[index].points) - 400;
+  await page.clock.runFor(Math.round(start + 200 + travel * fraction));
+  await expect(page.locator('.diagram-viewport')).toHaveAttribute('data-phase', flowId);
+  if (expectedPayload)
+    await expect(page.locator('.diagram-viewport')).toHaveAttribute(
+      'data-payload',
+      expectedPayload,
+    );
+  await capture(page, name);
+}
+for (const call of [
+  {
+    scene: 'plugin-channel',
+    flow: 'draw-data',
+    fraction: 0.2,
+    name: 'draw-data-call',
+    payload: 'draw_data(...)',
+  },
+  {
+    scene: 'module-call',
+    flow: 'module-call',
+    fraction: 0.5,
+    name: 'show-heart-call',
+    payload: 'show(heart)',
+  },
+]) {
+  test(`animation evaluator ${call.name}`, async ({ page }) => {
+    await captureFlowMoment(
+      page,
+      call.scene,
+      call.flow,
+      call.fraction,
+      `animation-${call.name}`,
+      call.payload,
+    );
+    await expect(page.locator('.diagram-viewport')).toHaveAttribute(
+      'data-active-components',
+      /^evaluator,/,
+    );
+  });
+}
+
+test('animation payload remains visible over a crossing channel', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
+  await openSlide(page, 'module-resolve', false);
+  await page.clock.runFor(2800);
+  await expect(page.locator('.diagram-viewport')).toHaveAttribute('data-payload', 'rune');
+  await capture(page, 'animation-crossing-label');
+});
+for (const moment of [
+  { scene: 'module-load', flow: 'module-fetch', node: 'moduleBundle', name: 'rune-bundle' },
+  { scene: 'module-display', flow: 'tab-register', node: 'runeTab', name: 'rune-tab' },
+]) {
+  for (const after of [false, true]) {
+    test(`animation ${moment.name} ${after ? 'arrived' : 'approaching'}`, async ({ page }) => {
+      await captureFlowMoment(
+        page,
+        moment.scene,
+        moment.flow,
+        after ? 1.05 : 0.95,
+        `animation-${moment.name}-${after ? 'arrived' : 'approaching'}`,
+      );
+      const visible = new RegExp(`(^|,)${moment.node}(,|$)`);
+      if (after)
+        await expect(page.locator('.diagram-viewport')).toHaveAttribute(
+          'data-visible-nodes',
+          visible,
+        );
+      else
+        await expect(page.locator('.diagram-viewport')).not.toHaveAttribute(
+          'data-visible-nodes',
+          visible,
+        );
+    });
+  }
+}
