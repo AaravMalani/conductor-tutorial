@@ -22,6 +22,9 @@ jobs:
       - run: npm run format:check
       - run: npm run build
       - run: npm test
+      - name: Surface test failures in check annotations
+        if: failure()
+        run: node scripts/ci-failures.mjs
       - name: Generate visual review sheets
         if: always()
         run: npm run visual:report
