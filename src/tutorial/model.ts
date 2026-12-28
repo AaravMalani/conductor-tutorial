@@ -14,11 +14,21 @@ export type NodeId =
   | 'hostLoader'
   | 'runnerLoader'
   | 'module';
+export type PortSide = 'left' | 'right' | 'top' | 'bottom';
+export type Endpoint = { node: NodeId; side: PortSide; fraction?: number };
+export type Connection = {
+  id: string;
+  from: Endpoint;
+  to: Endpoint;
+  kind: 'fetch' | 'message' | 'register' | 'call';
+  bidirectional: boolean;
+};
 export type Flow = {
   id: string;
   label: string;
-  points: number[];
-  kind: 'fetch' | 'message' | 'register' | 'call';
+  payload: string;
+  connection: Connection;
+  direction: 'forward' | 'reverse';
 };
 export type ExampleId = 'arithmetic' | 'data' | 'rune';
 export type Slide = {

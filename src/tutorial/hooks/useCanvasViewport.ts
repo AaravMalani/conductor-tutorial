@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { KonvaEventObject } from 'konva/lib/Node';
 import type { Point } from '../model';
 import { WORLD } from '../geometry';
@@ -20,10 +20,10 @@ const touchDistance = (touches: TouchList) =>
 
 export function useCanvasViewport() {
   const container = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ width: 1100, height: 590 });
-  const [view, setView] = useState<View>(() => fit(1100, 590));
+  const [size, setSize] = useState({ ...WORLD });
+  const [view, setView] = useState<View>(() => fit(WORLD.width, WORLD.height));
   const pinch = useRef<{ distance: number; center: Point } | null>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = container.current;
     if (!element) return;
     const measure = () => {

@@ -1,5 +1,7 @@
 import { Layer, Stage } from './canvas/konva';
-import { frames } from './geometry';
+import { frames, frontendContent, WORLD } from './layout';
+import { useMemo } from 'react';
+import { presentFlows, routeFlows } from './flowPresentation';
 import type { Example } from './examples';
 import type { Flow, NodeId, Theme } from './model';
 import { useCanvasViewport } from './hooks/useCanvasViewport';
@@ -30,7 +32,9 @@ export function Diagram({
 }: Props) {
   const viewport = useCanvasViewport();
   const { view, size } = viewport;
-  const phase = flows[Math.min(flows.length - 1, Math.floor(progress * flows.length))];
+  const routed = useMemo(() => routeFlows(flows, nodes), [flows, nodes]);
+  const presentation = presentFlows(routed, progress, nodes);
+  const phase = presentation.phase;
   return (
     <div className="diagram-shell">
       <div
@@ -41,6 +45,8 @@ export function Diagram({
         aria-label="Architecture canvas. Drag to pan, scroll to zoom. Arrow keys pan; plus and minus zoom; Home resets the view."
         data-animation-state={progress === 1 ? 'complete' : 'running'}
         data-phase={phase?.id ?? 'overview'}
+        data-connections={presentation.connections.length}
+        data-payload={presentation.payload?.text ?? ''}
         data-scale={view.scale.toFixed(3)}
         data-pan-x={view.x.toFixed(1)}
         data-pan-y={view.y.toFixed(1)}
@@ -90,15 +96,29 @@ export function Diagram({
                 example={example}
                 showResult={showResult}
               />
-              <FlowLayer flows={flows} progress={progress} theme={theme} />
+              <FlowLayer presentation={presentation} theme={theme} />
             </Layer>
           </Stage>
         </div>
         <div
           className="diagram-overlay"
-          style={{ transform: `translate(${view.x}px,${view.y}px) scale(${view.scale})` }}
+          style={{
+            width: WORLD.width,
+            height: WORLD.height,
+            transform: `translate(${view.x}px,${view.y}px) scale(${view.scale})`,
+          }}
         >
-          <button className="run-example" aria-label="Run current example" onClick={onRun}>
+          <button
+            className="run-example"
+            style={{
+              left: frontendContent.run.x,
+              top: frontendContent.run.y,
+              width: frontendContent.run.width,
+              height: frontendContent.run.height,
+            }}
+            aria-label="Run current example"
+            onClick={onRun}
+          >
             Run
           </button>
         </div>
@@ -109,7 +129,11 @@ export function Diagram({
             {phase?.label ?? 'Architecture overview'}
             {progress === 1 ? '. Animation complete.' : ''}
           </p>
-          {showResult && <p>Output: {example.result}</p>}
+          {showResult && (
+            <p>
+              {example.resultKind === 'stdout' ? 'Output' : 'Visualization'}: {example.result}
+            </p>
+          )}
         </div>
       </div>
       <ViewportControls onZoom={viewport.zoom} onReset={viewport.reset} />

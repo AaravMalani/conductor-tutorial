@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { scenes } from './scenes';
 import { themes } from './model';
 import { SlideNavigation } from './SlideNavigation';
@@ -23,6 +23,21 @@ export function ConductorTutorial({ className = '', initialStep = 0 }: Conductor
   const [infoOpen, setInfoOpen] = useState(false);
   const [replay, setReplay] = useState(0);
   const { reduced, setReduced } = useReducedMotion();
+  const [fontState, setFontState] = useState<'loading' | 'ready' | 'error'>('loading');
+  useEffect(() => {
+    let active = true;
+    document.fonts.load('14px "IBM Plex Mono"').then(
+      () => {
+        if (active) setFontState('ready');
+      },
+      () => {
+        if (active) setFontState('error');
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
   const infoId = useId();
   const root = useRef<HTMLDivElement>(null);
   const scene = scenes[index];
@@ -34,6 +49,17 @@ export function ConductorTutorial({ className = '', initialStep = 0 }: Conductor
     setInfoOpen(false);
     root.current?.querySelector<HTMLButtonElement>('[aria-label="Information"]')?.focus();
   };
+  if (fontState !== 'ready')
+    return (
+      <div
+        className={`conductor-tutorial ${className}`}
+        role={fontState === 'error' ? 'alert' : 'status'}
+      >
+        {fontState === 'error'
+          ? 'Could not load the diagram font. Reload to retry.'
+          : 'Loading diagram…'}
+      </div>
+    );
   return (
     <div
       ref={root}

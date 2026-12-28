@@ -1,3 +1,4 @@
+@import '@fontsource/ibm-plex-mono/latin-400.css';
 .conductor-tutorial {
   --background: #fff;
   --foreground: #222;
@@ -110,8 +111,6 @@
 }
 .conductor-tutorial .run-example {
   position: absolute;
-  left: 85px;
-  top: 310px;
   min-width: 66px;
   min-height: 30px;
   padding: 1px 12px;
