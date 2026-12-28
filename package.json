@@ -12,6 +12,7 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@fontsource/ibm-plex-mono": "^6.0.1",
     "konva": "^10.14.0",
     "lucide-react": "^0.468.0",
     "react": "^19.0.0",
@@ -19,7 +20,8 @@
     "react-konva": "^19.3.2"
   },
   "devDependencies": {
-    "@playwright/test": "^1.51.0",
+    "@playwright/test": "1.66.1",
+    "@sparticuz/chromium": "158.0.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
