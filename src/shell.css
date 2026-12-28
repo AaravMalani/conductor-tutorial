@@ -1,0 +1,4 @@
+/* Standalone page reset; omit when embedding the tutorial in another application. */
+body {
+  margin: 0;
+}
