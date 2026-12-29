@@ -33,6 +33,8 @@ export type Flow = {
   payload: string;
   connection: Connection;
   direction: 'forward' | 'reverse';
+  kind?: Connection['kind'];
+  arrivals?: NodeId[];
 };
 export type ExampleId = 'arithmetic' | 'data' | 'rune';
 export type Slide = {

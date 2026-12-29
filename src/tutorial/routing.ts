@@ -1,7 +1,8 @@
 import { frames, frontendContent, labelBounds, WORLD, type Bounds } from './layout';
 import type { Connection, Endpoint, NodeId, Point } from './model';
-const CLEARANCE = 8;
-const STUB = 12;
+// A 20px payload can travel through the clearance between adjacent component bounds.
+const CLEARANCE = 10;
+const STUB = 10;
 export function dock(endpoint: Endpoint): Point {
   const frame = endpoint.content ? frontendContent[endpoint.content] : frames[endpoint.node];
   const fraction = endpoint.fraction ?? 0.5;
